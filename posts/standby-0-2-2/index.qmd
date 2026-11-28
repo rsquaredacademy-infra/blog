@@ -37,7 +37,7 @@ library(shiny)
 
 ## Loading screens {#loading-screens}
 
-Every dashboard has a wait in it: today's sales, the open orders, the plot that redraws. `standby` puts a spinner on the output that is waiting, in two calls and no JavaScript:
+Every dashboard has a wait in it: today's sales, the open orders, the plot that redraws. `standby` puts a spinner on the output that is waiting, in two calls and no JavaScript. In the UI:
 
 ```r
 useSpinkit(),                                   # once, in the UI
@@ -59,7 +59,9 @@ sales <- data.frame(
 knitr::kable(sales, format.args = list(big.mark = ","))
 ```
 
-The revenue line in the screenshot is the sum of that column, `r format(sum(sales$Revenue), big.mark = ",")`. A blank panel and a finished panel look the same to a user, so the spinner names the output that is still working and clears itself when the value arrives.
+The revenue line in the screenshot is the sum of that column, `r format(sum(sales$Revenue), big.mark = ",")`. Without a signal, an output that is still working looks the same as one that is broken. The spinner marks the output that is waiting and clears itself when the value arrives.
+
+## What 0.2.2 adds {#whats-new}
 
 Version 0.2.2 is on CRAN. Version 0.2.1 was never published; its changes ship here, and this is the first `standby` post since the [introduction in 2023](../introducing-standby-alerts-notifications-tooltips-loading-screens-shiny/index.qmd). Three things in this release change what users see:
 
