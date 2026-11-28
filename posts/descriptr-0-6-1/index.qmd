@@ -61,6 +61,14 @@ ds_summary_stats(orders, order_value)
 
 N reads 600 and Missing 40: the 40 orders with no value stay on their own line, and the other statistics use the 560 that remain.
 
+Most descriptr functions also take a plain vector. This call prints the same summary for the column on its own:
+
+```{r}
+#| label: summary-stats-vector
+#| output: false
+ds_summary_stats(orders$order_value)
+```
+
 ## What this release adds
 
 descriptr 0.6.1 gives you summaries you can rely on with real data: frequency tables now add up to your row count, missing values get their own column, and text columns work in cross tables. The last descriptr post was in 2019; this release changes numbers that appear in reports, so it gets its own post:
