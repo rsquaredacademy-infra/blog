@@ -44,15 +44,15 @@ The examples use `mbank`, the package's bank marketing data; treat `y` as the go
 
 ## Binning a predictor
 
-A common starting point: `rbin_quantiles()` cuts one numeric predictor into groups of equal frequency and reports what each group holds. `duration`, the length of the last sales call in seconds, goes into five bins:
+A common starting point: `rbin_quantiles()` cuts one numeric predictor into groups of equal frequency and reports what each group holds. `balance`, the customer's average yearly account balance, is known before any contact, so it goes into five bins:
 
 ```{r}
 #| label: quantile-bins
-bins_duration <- rbin_quantiles(mbank[, c("duration", "y")], y, duration, bins = 5)
-bins_duration
+bins_balance <- rbin_quantiles(mbank[, c("balance", "y")], y, balance, bins = 5)
+bins_balance
 ```
 
-The cuts fall at 90, 151, 226 and 376 seconds, and the first bin is almost all no: 3 of its 891 customers subscribed, against 306 of the 905 in the last. The weight of evidence runs from 3.64 in the first bin to -1.38 in the fifth (here a positive weight means a bin of mostly non-subscribers), and the information value for `duration` is 1.62.
+The cuts fall at 25, 283, 715 and 1,804, and subscriptions rise with balance: 61 of the 901 customers in the lowest bin subscribed, against 147 of the 905 in the highest. The weight of evidence falls from 0.58 to -0.41 (here a positive weight means a bin with fewer subscribers than average), and the information value for `balance` is 0.1, a modest predictor that earns its place next to others.
 
 `plot()` draws those weights in bin order:
 
@@ -60,11 +60,11 @@ The cuts fall at 90, 151, 226 and 376 seconds, and the first bin is almost all n
 #| label: fig-quantile-bins
 #| fig-width: 7
 #| fig-height: 4.5
-#| fig-alt: "Weight of evidence by call-duration bin for 4,521 bank customers, falling across the five bins: 3.64 for calls under 90 seconds, 1.21 for 90 to 151, 0.48 for 151 to 226, -0.04 for 226 to 376, and -1.38 for 376 seconds and over."
-plot(bins_duration)
+#| fig-alt: "Weight of evidence by account-balance bin for 4,521 bank customers, falling steadily across the five bins: 0.58 for balances under 25, 0.11 for 25 to 283, 0.00 for 283 to 715, -0.08 for 715 to 1,804, and -0.41 for 1,804 and over."
+plot(bins_balance)
 ```
 
-The appeal is the single call: a count and a weight for each bin, and one information value to set `duration` beside the other predictors you are considering.
+The appeal is the single call: a count and a weight for each bin, and one information value to set `balance` beside the other predictors you are considering.
 
 ## What 0.3.0 adds
 
