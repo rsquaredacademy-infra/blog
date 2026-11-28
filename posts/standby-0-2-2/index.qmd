@@ -33,7 +33,33 @@ library(htmltools)
 library(shiny)
 ```
 
-`standby` gives a Shiny app its alerts, notifications, modals, tooltips and loading screens. Each function wraps a browser library in an R call, so a loader is added to the UI and a toast to the server in one line.
+`standby` gives a Shiny app its alerts, notifications, modals, tooltips and loading screens: each function wraps a browser library in an R call, so a loader is added to the UI and a toast to the server in one line.
+
+## Loading screens {#loading-screens}
+
+Every dashboard has a wait in it: today's sales, the open orders, the plot that redraws. `standby` puts a spinner on the output that is waiting, in two calls and no JavaScript:
+
+```r
+useSpinkit(),                                   # once, in the UI
+spinkit(tableOutput("sales"), type = "plane",   # around one output
+        color = "#2563eb")
+```
+
+![The Lumaquill dashboard on a refresh: the sales table becomes a plane spinner, the revenue total greys out, and the table returns with the new numbers](/img/standby-0-2-2-loading.png){fig-alt="The Lumaquill dashboard during a refresh: the title and two buttons at the top, the revenue total greyed out, and a blue square spinner in the space where the sales table will return."}
+
+The output it holds is the app's five stores:
+
+```{r loading-data}
+set.seed(2026)
+sales <- data.frame(
+  Store   = c("Northgate", "Riverside", "Harbourside", "Elm Park", "Old Mill"),
+  Revenue = round(runif(5, 40, 120)) * 1000,
+  Orders  = as.integer(round(runif(5, 300, 900)))
+)
+knitr::kable(sales, format.args = list(big.mark = ","))
+```
+
+The revenue line in the screenshot is the sum of that column, `r format(sum(sales$Revenue), big.mark = ",")`. A blank panel and a finished panel look the same to a user, so the spinner names the output that is still working and clears itself when the value arrives.
 
 Version 0.2.2 is on CRAN. Version 0.2.1 was never published; its changes ship here, and this is the first `standby` post since the [introduction in 2023](../introducing-standby-alerts-notifications-tooltips-loading-screens-shiny/index.qmd). Three things in this release change what users see:
 
@@ -43,17 +69,8 @@ Version 0.2.2 is on CRAN. Version 0.2.1 was never published; its changes ship he
 
 If you set loader colours or toast positions, read Colours and Arguments first.
 
-You can install it from CRAN with:
-
-```{r install}
-#| eval: false
-install.packages("standby")
-```
-
-The full list of changes is in the [release notes](https://standby.rsquaredacademy.com/news/).
-
 ::: {.callout-note appearance="simple"}
-How we checked: every chunk output below was produced by the CRAN build of `standby` 0.2.2 in a fresh library. The screenshots, markup and element counts labelled 0.2.0 come from the CRAN build of `standby` 0.2.0, installed from the CRAN archive into a second library, running the same calls. The dashboard in the screenshots is the `app.R` beside this post: a small store chain, simulated data, one seed, so the first view is the same on every run. The release passed two audit rounds before submission; the finding ids in the release notes (`fx1` for the first round, `aud2` for the second) record both.
+How we checked: every chunk output in this post was produced by the CRAN build of `standby` 0.2.2 in a fresh library. The screenshots, markup and element counts labelled 0.2.0 come from the CRAN build of `standby` 0.2.0, installed from the CRAN archive into a second library, running the same calls. The dashboard in the screenshots is the `app.R` beside this post: a small store chain, simulated data, one seed, so the first view is the same on every run. The release passed two audit rounds before submission; the finding ids in the release notes (`fx1` for the first round, `aud2` for the second) record both.
 :::
 
 ## Colours {#colours}
@@ -195,11 +212,24 @@ In 0.2.0 the loader element carried no `data-hey-oh` attribute, which is the att
 - `tingle()` destroys closed modals and removes their listeners; `microTip()` handles literal ids such as `a.b` and `a:b` and ignores a missing element.
 - The documented defaults for the senders now match the arguments, and the README alert examples are corrected.
 
+## Known issues
+
+None in 0.2.2: the issue tracker has no open reports against `standby`, and no known issue affects results.
+
 ## What's next
 
-The issue tracker has no open reports against `standby`, and no known issue affects results in 0.2.2. The next release will be 0.2.3.
+The next release will be 0.2.3.
 
 The supported domain is the documented types, colour formats, positive SpinKit sizes and the type-specific VizLoad sizes and loader options, in a modern browser with CSS animation enabled and room for the requested graphic. Transparent colours hide graphics by design, and emoji colours stay native.
+
+## Install
+
+```{r install}
+#| eval: false
+install.packages("standby")
+```
+
+The package site is [standby.rsquaredacademy.com](https://standby.rsquaredacademy.com/), and the full list of changes is in the [release notes](https://standby.rsquaredacademy.com/news/).
 
 ## Acknowledgements
 
