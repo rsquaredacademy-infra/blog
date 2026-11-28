@@ -52,7 +52,7 @@ bins_balance <- rbin_quantiles(mbank[, c("balance", "y")], y, balance, bins = 5)
 bins_balance
 ```
 
-The cuts fall at 25, 283, 715 and 1,804, and subscriptions rise with balance: 61 of the 901 customers in the lowest bin subscribed, against 147 of the 905 in the highest. The weight of evidence falls from 0.58 to -0.41 (here a positive weight means a bin with fewer subscribers than average), and the information value for `balance` is 0.1, a modest predictor that earns its place next to others.
+The cuts fall at 25, 283, 715 and 1,804, and subscriptions rise with balance: 61 of the 901 customers in the lowest bin subscribed, against 147 of the 905 in the highest. The weight of evidence falls from 0.58 to -0.41 (here a positive weight means a bin with fewer subscribers than average), and the information value for `balance` is 0.1 (rounded; about 0.095), a modest predictor to weigh against the others.
 
 `plot()` draws those weights in bin order:
 
