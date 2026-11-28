@@ -3,7 +3,7 @@ title: "descriptr 0.6.1"
 author: "Aravind Hebbali"
 date: "2026-11-28"
 draft: false
-description: "descriptr 0.6.1 counts every order once in frequency tables, keeps missing values in their own column, and accepts text columns in cross tables and plots."
+description: "descriptr 0.6.1 gives you frequency tables that add up to your row count, missing values in their own column, and text columns in cross tables and plots."
 image: "/img/descriptr-0-6-1.png"
 image-alt: "descriptr hex logo next to the tagline Descriptive statistics for data frames in R, the line 0.6.1, tables you can report as they print, the package name descriptr and descriptr.rsquaredacademy.com"
 categories: ["R", "packages", "summary statistics"]
@@ -32,9 +32,9 @@ stopifnot(packageVersion("descriptr") == "0.6.1")
 
 descriptr summarises a data frame in the form an analyst reports it: measures of location and variation, frequency and cross tables, group summaries and the plots that go with them.
 
-Version 0.6.1 is a correctness release. It counts each row once, keeps missing values in their own column, and accepts the text columns that data frames usually carry. The last descriptr post was in 2019; this release changes numbers that appear in reports, so it gets its own post:
+descriptr 0.6.1 gives you summaries you can rely on with real data: frequency tables now add up to your row count, missing values get their own column, and text columns work in cross tables. The last descriptr post was in 2019; this release changes numbers that appear in reports, so it gets its own post:
 
-- Frequency tables count every observation once, including values on a bin boundary, and gain a `closed` argument.
+- Frequency tables add up to your row count, including when a value sits on a bin boundary, and gain a `closed` argument.
 - The summary functions handle missing values per column, and a group summary reports the observations it used per group.
 - Character columns work in frequency tables, cross tables, group summaries and categorical plots.
 
@@ -61,9 +61,9 @@ How we checked: every number in this post comes from a run of the code shown. Th
 </style>
 ```
 
-## Every order lands in exactly one bin
+## Frequency tables add up to your row count
 
-An analyst asks how orders spread across the discount bands. The answer should be a count per band, and the counts should add up to the number of orders.
+How do orders spread across the discount bands? The answer should be a count per band, and the counts should add up to the number of orders.
 
 Here is a month of orders from an online store. One row is one order:
 
