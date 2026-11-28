@@ -177,7 +177,7 @@ If you saved frequency tables, summaries or extreme-observation row numbers from
 
 ## Known issues
 
-Data frames with columns named `var`, `vars` or `values` lose those columns in `ds_measures_variation()`, `ds_measures_symmetry()`, `ds_percentiles()` and `ds_tidy_stats()` ([#164](https://github.com/rsquaredacademy/descriptr/pull/164)). Until the fix lands, rename those columns before calling the four functions.
+Data frames with columns named `var`, `vars` or `values` lose those columns in `ds_measures_variation()`, `ds_measures_symmetry()`, `ds_percentiles()` and `ds_tidy_stats()` ([#164](https://github.com/rsquaredacademy/descriptr/pull/164)); a fix is in review. Until it lands, rename those columns before calling the four functions.
 
 ## Install from CRAN
 
