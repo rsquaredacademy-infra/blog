@@ -32,38 +32,9 @@ stopifnot(packageVersion("descriptr") == "0.6.1")
 
 descriptr summarises a data frame in the form an analyst reports it: measures of location and variation, frequency and cross tables, group summaries and the plots that go with them.
 
-descriptr 0.6.1 gives you summaries you can rely on with real data: frequency tables now add up to your row count, missing values get their own column, and text columns work in cross tables. The last descriptr post was in 2019; this release changes numbers that appear in reports, so it gets its own post:
+## One call, one column
 
-- Frequency tables add up to your row count, including when a value sits on a bin boundary, and gain a `closed` argument.
-- The summary functions handle missing values per column, and a group summary reports the observations it used per group.
-- Character columns work in frequency tables, cross tables, group summaries and categorical plots.
-
-If you report frequencies, group summaries or cross tables from descriptr, start with the first three sections. Everyone else can go to [Other improvements](#other-improvements).
-
-## Install from CRAN
-
-```{r}
-#| label: install
-#| eval: false
-install.packages("descriptr")
-library(descriptr)
-```
-
-The full list of changes is in the [release notes](https://descriptr.rsquaredacademy.com/news/).
-
-::: {.ba-note}
-How we checked: every number in this post comes from a run of the code shown. The 0.6.1 figures are from CRAN 0.6.1; the comparison figures were re-run against 0.6.0 from the CRAN archive, from the same script.
-:::
-
-```{=html}
-<style>
-.ba-note{font-size:.88rem;color:#57606a;border-left:3px solid #d0d7de;padding-left:.75rem;margin:.5rem 0 1.25rem}
-</style>
-```
-
-## Frequency tables add up to your row count
-
-How do orders spread across the discount bands? The answer should be a count per band, and the counts should add up to the number of orders.
+`ds_summary_stats()` answers the questions an analyst asks of every new column: how many values it has, how big they are, how far they spread, and which rows sit at the ends. One call covers the column before a model or a chart.
 
 Here is a month of orders from an online store. One row is one order:
 
@@ -82,6 +53,37 @@ orders$order_value[sample(600, 40)] <- NA
 orders$region[c(12, 140, 377)] <- NA
 nrow(orders)
 ```
+
+```{r}
+#| label: summary-stats
+ds_summary_stats(orders, order_value)
+```
+
+N reads 600 and Missing 40: the 40 orders with no value stay on their own line, and the other statistics use the 560 that remain.
+
+## What this release adds
+
+descriptr 0.6.1 gives you summaries you can rely on with real data: frequency tables now add up to your row count, missing values get their own column, and text columns work in cross tables. The last descriptr post was in 2019; this release changes numbers that appear in reports, so it gets its own post:
+
+- Frequency tables add up to your row count, including when a value sits on a bin boundary, and gain a `closed` argument.
+- The summary functions handle missing values per column, and a group summary reports the observations it used per group.
+- Character columns work in frequency tables, cross tables, group summaries and categorical plots.
+
+If you report frequencies, group summaries or cross tables from descriptr, start with the first three sections below. Everyone else can go to [Other improvements](#other-improvements).
+
+::: {.ba-note}
+How we checked: every number in this post comes from a run of the code shown. The 0.6.1 figures are from CRAN 0.6.1; the comparison figures were re-run against 0.6.0 from the CRAN archive, from the same script.
+:::
+
+```{=html}
+<style>
+.ba-note{font-size:.88rem;color:#57606a;border-left:3px solid #d0d7de;padding-left:.75rem;margin:.5rem 0 1.25rem}
+</style>
+```
+
+## Frequency tables add up to your row count
+
+How do orders spread across the discount bands? The answer should be a count per band, and the counts should add up to the number of orders.
 
 Five discount bands are enough to see the shape:
 
@@ -173,9 +175,20 @@ If you saved frequency tables, summaries or extreme-observation row numbers from
 - The deprecated `ds_freq_cont()` forwards its variable correctly, `ds_twoway_table()` no longer prints a join message, and `ds_auto_summary_stats()` no longer prints a stray `NULL`.
 - The release notes carry the rest.
 
-## What's next
+## Known issues
 
-Known issue: data frames with columns named `var`, `vars` or `values` lose those columns in `ds_measures_variation()`, `ds_measures_symmetry()`, `ds_percentiles()` and `ds_tidy_stats()` ([#164](https://github.com/rsquaredacademy/descriptr/pull/164)); a fix is in review. Until it lands, rename those columns before calling the four functions.
+Data frames with columns named `var`, `vars` or `values` lose those columns in `ds_measures_variation()`, `ds_measures_symmetry()`, `ds_percentiles()` and `ds_tidy_stats()` ([#164](https://github.com/rsquaredacademy/descriptr/pull/164)). Until the fix lands, rename those columns before calling the four functions.
+
+## Install from CRAN
+
+```{r}
+#| label: install
+#| eval: false
+install.packages("descriptr")
+library(descriptr)
+```
+
+The full list of changes is in the [release notes](https://descriptr.rsquaredacademy.com/news/).
 
 ## Documentation
 
