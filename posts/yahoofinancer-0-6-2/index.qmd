@@ -3,7 +3,7 @@ title: "yahoofinancer 0.6.2"
 author: "Aravind Hebbali"
 date: "2026-11-28"
 draft: false
-description: "yahoofinancer 0.6.2 keeps every valuation figure on its own quarter, returns a documented empty table when a request fails, and loads the quote of the symbol you switch to."
+description: "yahoofinancer 0.6.2 gives you market tables you can rely on: each valuation figure sits on its own quarter, a failed request returns an empty table with the usual columns, and dotted symbols such as VOD.L validate."
 image: "/img/yahoofinancer-0-6-2.png"
 image-alt: "yahoofinancer hex logo next to the tagline Market and company data from Yahoo Finance, in R, the line 0.6.2, valuation tables by date, the package name yahoofinancer and yahoofinancer.rsquaredacademy.com"
 categories: ["R", "packages", "finance"]
@@ -32,11 +32,11 @@ stopifnot(packageVersion("yahoofinancer") == "0.6.2")
 
 `yahoofinancer` is an R interface to the Yahoo Finance API: daily prices, real-time quotes, financial statements, valuation metrics and currency rates, returned as tidy tibbles.
 
-Version 0.6.2 is on CRAN. The last post here introduced the package in 2022, and there have been six CRAN releases since, this one included. This one joins each valuation figure to its own date and gives a failed request a predictable shape:
+Version 0.6.2 is on CRAN. The last post here introduced the package in 2022, and there have been six CRAN releases since, this one included. yahoofinancer 0.6.2 gives you market tables you can rely on: each valuation figure sits on its own quarter, a failed request returns an empty table with the usual columns, a switched ticker loads that symbol's quote, and dotted symbols such as `VOD.L` validate.
 
 - Every valuation figure now joins its own observation date, and a metric Yahoo does not publish is an empty column.
-- A request that fails for every symbol returns a zero-row tibble with the documented columns, not a zero-column one.
-- Switching `Ticker$symbol` loads the new symbol's quote.
+- A request that fails for every symbol returns a zero-row tibble with the usual columns, not a zero-column one.
+- Switching `Ticker$symbol` loads the new symbol's quote from the same object, not the cached price of the previous one.
 - `validate()` keeps symbols with dots, such as `VOD.L`.
 
 If you read `Ticker$valuation_measures`, switch symbols on one `Ticker`, or check symbols before a batch download, the next four sections show what changed. Everyone else can start at [Other improvements](#other-improvements).
@@ -125,7 +125,7 @@ ggplot(valuation, aes(date, market_cap / 1e12, colour = symbol)) +
 
 **What to do:** re-run any valuation table built on a symbol with sparse metrics. The table now returns rows, and each figure sits on the quarter it describes.
 
-## A failed request returns an empty table with the documented columns
+## A failed request returns an empty table with the usual columns
 
 What do you get when a symbol fails?
 
