@@ -38,23 +38,37 @@ stopifnot(packageVersion("rbin") == "0.3.0")
 
 rbin bins predictors for scorecards and reports the weight of evidence and information value of every bin.
 
-rbin 0.3.0 keeps every record in a scorecard in a bin you can explain: missing predictors, repeated values, extreme values and missing responses are each handled, and the package tells you what it did. It also brings in the 0.2.2 and 0.2.3 work, which never reached CRAN. If you saved binning results from 0.2.1, refit before you score; the [Behaviour changes](#behaviour-changes) block lists what moves.
+`rbin` bins numeric and categorical predictors for credit scoring models: equal-frequency, quantile, equal-length, winsorized and manual cuts, weight-of-evidence and information-value summaries, and dummy variables built from the bins.
 
-## Install from CRAN
+The examples use `mbank`, the package's bank marketing data; treat `y` as the good/bad outcome you would model.
+
+## Binning a predictor
+
+Most binning starts here: `rbin_quantiles()` cuts one numeric predictor into groups of equal frequency and reports what each group holds. `duration`, the length of the last sales call in seconds, goes into five bins:
 
 ```{r}
-#| label: install-cran
-#| eval: false
-install.packages("rbin")
+#| label: quantile-bins
+bins_duration <- rbin_quantiles(mbank[, c("duration", "y")], y, duration, bins = 5)
+bins_duration
 ```
 
-You can see a full list of changes in the [release notes](https://rbin.rsquaredacademy.com/news/).
+The cuts fall at 90, 151, 226 and 376 seconds, and the first bin is almost all no: 3 of its 891 customers subscribed, against 306 of the 905 in the last. The weight of evidence runs from 3.64 in the first bin to -1.38 in the fifth, and the information value for `duration` is 1.62.
 
-::: {.ba-note}
-How we checked: every 0.3.0 number in this post comes from the code shown, run on CRAN rbin 0.3.0. The 0.2.1 figures come from the same scripts run on CRAN 0.2.1; the scripts and transcripts are in this post's `runs/` folder.
-:::
+`plot()` draws those weights in bin order:
 
-`rbin` bins numeric and categorical predictors for credit scoring models: equal-frequency, quantile, equal-length, winsorized and manual cuts, weight-of-evidence and information-value summaries, and dummy variables built from the bins. The examples use `mbank`, the package's bank marketing data; treat `y` as the good/bad outcome you would model.
+```{r}
+#| label: fig-quantile-bins
+#| fig-width: 7
+#| fig-height: 4.5
+#| fig-alt: "Weight of evidence by call-duration bin for 4,521 bank customers, falling across the five bins: 3.64 for calls under 90 seconds, 1.21 for 90 to 151, 0.48 for 151 to 226, -0.04 for 226 to 376, and -1.38 for 376 seconds and over."
+plot(bins_duration)
+```
+
+The appeal is the single call: a count and a weight for each bin, and one information value to set `duration` beside the other predictors you are considering.
+
+## What 0.3.0 adds
+
+rbin 0.3.0 keeps every record in a scorecard in a bin you can explain: missing predictors, repeated values, extreme values and missing responses are each handled, and the package tells you what it did. It also brings in the 0.2.2 and 0.2.3 work, which never reached CRAN. If you saved binning results from 0.2.1, refit before you score; the [Behaviour changes](#behaviour-changes) block lists what moves.
 
 ## Every customer lands in a bin
 
@@ -163,6 +177,20 @@ If you report bin counts, weight of evidence, information value or dummy variabl
 Known issue: a bin with no events or no non-events gets an infinite weight of evidence and information value ([#68](https://github.com/rsquaredacademy/rbin/issues/68)).
 
 The other open reports concern input checks and messages, not results: argument names in errors and the addins ([#80](https://github.com/rsquaredacademy/rbin/issues/80)), a one-column matrix predictor ([#79](https://github.com/rsquaredacademy/rbin/issues/79)), and the conversion hints for date and time predictors ([#77](https://github.com/rsquaredacademy/rbin/issues/77)). The first two are fixed on the development branch and will be in the next release.
+
+## Install from CRAN
+
+```{r}
+#| label: install-cran
+#| eval: false
+install.packages("rbin")
+```
+
+You can see a full list of changes in the [release notes](https://rbin.rsquaredacademy.com/news/).
+
+::: {.ba-note}
+How we checked: every 0.3.0 number in this post comes from the code shown, run on CRAN rbin 0.3.0. The 0.2.1 figures come from the same scripts run on CRAN 0.2.1; the scripts and transcripts are in this post's `runs/` folder.
+:::
 
 ## Acknowledgements
 
