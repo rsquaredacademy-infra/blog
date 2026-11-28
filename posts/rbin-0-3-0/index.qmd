@@ -38,7 +38,7 @@ stopifnot(packageVersion("rbin") == "0.3.0")
 
 rbin bins predictors for scorecards and reports the weight of evidence and information value of every bin.
 
-`rbin` bins numeric and categorical predictors for credit scoring models: equal-frequency, quantile, equal-length, winsorized and manual cuts, weight-of-evidence and information-value summaries, and dummy variables built from the bins.
+It works on numeric and categorical predictors, offers equal-frequency, quantile, equal-length, winsorized and manual cuts, and builds dummy variables from the bins.
 
 The examples use `mbank`, the package's bank marketing data; treat `y` as the good/bad outcome you would model.
 
