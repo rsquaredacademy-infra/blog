@@ -44,7 +44,7 @@ The examples use `mbank`, the package's bank marketing data; treat `y` as the go
 
 ## Binning a predictor
 
-Most binning starts here: `rbin_quantiles()` cuts one numeric predictor into groups of equal frequency and reports what each group holds. `duration`, the length of the last sales call in seconds, goes into five bins:
+A common starting point: `rbin_quantiles()` cuts one numeric predictor into groups of equal frequency and reports what each group holds. `duration`, the length of the last sales call in seconds, goes into five bins:
 
 ```{r}
 #| label: quantile-bins
@@ -52,7 +52,7 @@ bins_duration <- rbin_quantiles(mbank[, c("duration", "y")], y, duration, bins =
 bins_duration
 ```
 
-The cuts fall at 90, 151, 226 and 376 seconds, and the first bin is almost all no: 3 of its 891 customers subscribed, against 306 of the 905 in the last. The weight of evidence runs from 3.64 in the first bin to -1.38 in the fifth, and the information value for `duration` is 1.62.
+The cuts fall at 90, 151, 226 and 376 seconds, and the first bin is almost all no: 3 of its 891 customers subscribed, against 306 of the 905 in the last. The weight of evidence runs from 3.64 in the first bin to -1.38 in the fifth (here a positive weight means a bin of mostly non-subscribers), and the information value for `duration` is 1.62.
 
 `plot()` draws those weights in bin order:
 
