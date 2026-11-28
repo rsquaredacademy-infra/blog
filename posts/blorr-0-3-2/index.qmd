@@ -212,12 +212,12 @@ Both can go straight into `ggplot2`, `plotly` or any other plotting library, wit
 
 Six known issues in 0.3.2, all fixed in 0.3.3:
 
-- Known issue: a response with three levels is fitted silently and the response summary drops a level ([#130](https://github.com/rsquaredacademy/blorr/issues/130)), fixed in blorr 0.3.3.
+- Known issue: a response with three levels is fitted silently and the response summary drops a level ([#130](https://github.com/rsquaredacademy/blorr/issues/130)), fixed in blorr 0.3.3; until then, check `nlevels()` of the response before fitting.
 - Known issue: the delta deviance in `blr_residual_diagnostics()` uses the squared standardized Pearson residual ([#146](https://github.com/rsquaredacademy/blorr/pull/146)), fixed in blorr 0.3.3.
-- Known issue: the cells of `blr_segment_twoway()` are each cell's share of all observations, not the event rate within the cell ([#152](https://github.com/rsquaredacademy/blorr/issues/152)), fixed in blorr 0.3.3.
-- Known issue: `blr_segment()` and `blr_segment_dist()` round proportions to two decimals before using them, so percentages and plots can be off by up to half a percentage point ([#153](https://github.com/rsquaredacademy/blorr/issues/153)), fixed in blorr 0.3.3.
-- Known issue: a factor response with only one observed level is treated as all non-events by the segment and weight-of-evidence functions ([#154](https://github.com/rsquaredacademy/blorr/issues/154)), fixed in blorr 0.3.3.
-- Known issue: the total information value printed by `blr_woe_iv()` adds up the rounded per-level values ([#155](https://github.com/rsquaredacademy/blorr/issues/155)), fixed in blorr 0.3.3.
+- Known issue: the cells of `blr_segment_twoway()` are each cell's share of all observations, not the event rate within the cell ([#152](https://github.com/rsquaredacademy/blorr/issues/152)), fixed in blorr 0.3.3; until then, use `tapply(y, list(a, b), mean)` for a within-cell rate.
+- Known issue: `blr_segment()` and `blr_segment_dist()` round proportions to two decimals before using them, so percentages and plots can be off by up to half a percentage point ([#153](https://github.com/rsquaredacademy/blorr/issues/153)), fixed in blorr 0.3.3; until then, use `prop.table(table(x))` and `tapply(y, x, mean)`.
+- Known issue: a factor response with only one observed level is treated as all non-events by the segment and weight-of-evidence functions ([#154](https://github.com/rsquaredacademy/blorr/issues/154)), fixed in blorr 0.3.3; until then, check that both classes are present.
+- Known issue: the total information value printed by `blr_woe_iv()` adds up the rounded per-level values ([#155](https://github.com/rsquaredacademy/blorr/issues/155)), fixed in blorr 0.3.3; until then, use a larger `digits`, for example `digits = 4`.
 
 ## Acknowledgements
 
