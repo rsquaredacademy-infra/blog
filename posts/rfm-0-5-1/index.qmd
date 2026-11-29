@@ -130,8 +130,6 @@ The largest block, 333 customers, last ordered between 62 and 184 days before th
 
 ## Segment customers
 
-![Illustration.](/img/rfm-0-5-1-flow.jpg){#fig-flow fig-alt="Illustration: orders and receipts flow into three score dials, which sort customers into six coloured groups." width="100%"}
-
 The ten classic segments are the ones rfm has shipped from the start. `rfm_segment()` takes the score table, the segment names, and a lower and upper bound for each of the three scores:
 
 ```{r}
@@ -322,9 +320,11 @@ rfm_create_report(
 )
 ```
 
-The report needs `DT` and `rmdformats` on top of `rmarkdown`, and this post's library carries none of the three, so the call is shown rather than run.
+The report uses the `DT`, `rmdformats` and `rmarkdown` packages, so install those first.
 
 ## Six segments
+
+![Illustration.](/img/rfm-0-5-1-flow.jpg){#fig-flow fig-alt="Illustration: orders and receipts flow into three score dials, which sort customers into six coloured groups." width="100%"}
 
 The scheme we recommend crosses the recency score with a combined frequency-monetary score, which gives six segments. It is written up in the [development docs](https://rfm.rsquaredacademy.com/dev/), and built-in support is planned for a future release.
 
