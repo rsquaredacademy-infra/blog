@@ -54,7 +54,7 @@ Is the average order value different from the 100 target?
 ifr_os_t_test(orders, spend, mu = 100)
 ```
 
-The output carries the sample statistics and the test in one table: average order value 113.51, a difference of 13.51 from the target, and a 95% interval of 2.40 to 24.62 that excludes zero (p = 0.017). You name the data frame and the column; inferr builds the table. The one-sample t test is the first test in the README, and the one most reports start with: a mean, its interval and a p-value in the layout a report expects.
+The output carries the sample statistics and the test in one table: average order value 113.51, a difference of 13.51 from the target, and a 95% interval of 2.40 to 24.62 that excludes zero (p = 0.017). You name the data frame and the column; inferr builds the table. The one-sample t test is the first test in the README.
 
 ## What this release adds
 
@@ -77,7 +77,7 @@ fit <- ifr_ts_ind_ttest(orders, channel, spend_log)
 round(rbind(pooled = fit$conf_diff, satterthwaite = fit$conf_diff_satterthwaite), 4)
 ```
 
-Both use t quantiles at the degrees of freedom the table prints. The same intervals from `stats::t.test()`:
+Both use t quantiles: at n1 + n2 - 2 degrees of freedom for the pooled interval and at the Satterthwaite degrees of freedom for the other. The same intervals from `stats::t.test()`:
 
 ```{r}
 #| label: ci-base
@@ -151,12 +151,12 @@ The same release rejects invalid counts, probabilities and sample sizes in the b
 
 The open issues that affect printed results, with a workaround for each:
 
-- A very small positive p-value from `ifr_ts_prop_calc()` prints as `0` ([#104](https://github.com/rsquaredacademy/inferr/issues/104)); until then, compute it from `z` with `2 * pnorm(-abs(z))`.
-- A goodness-of-fit table with an expected count of zero returns `NaN` ([#103](https://github.com/rsquaredacademy/inferr/issues/103)); until then, drop the unobserved category and renormalise the expected proportions.
-- A constant response in `ifr_oneway_anova()` prints `NaN` for F and Sig. next to finite R² values ([#100](https://github.com/rsquaredacademy/inferr/issues/100)); until then, check that the response has variation before the call.
-- Some invalid inputs still return a number instead of an error: a standard deviation of zero or less in `ifr_os_var_test()`, a confidence level outside (0, 1), and a sample size of zero ([#99](https://github.com/rsquaredacademy/inferr/issues/99)); until then, validate the arguments before the call.
-- The Satterthwaite degrees of freedom print as an integer ([#89](https://github.com/rsquaredacademy/inferr/issues/89)); until then, read the unrounded value from `df_satterthwaite` in the result.
-- `ifr_ts_ind_ttest()` groups the two samples in the order the groups first appear in the data, not in the order of the factor levels, so the sign of the mean difference can flip. The fix is merged on the development version ([#109](https://github.com/rsquaredacademy/inferr/pull/109), [@chenyangsu](https://github.com/chenyangsu)). Until then, read the group labels in the output, or relevel the factor so the reference group comes first.
+- A very small positive p-value from `ifr_ts_prop_calc()` prints as `0` ([#104](https://github.com/rsquaredacademy/inferr/issues/104)); until then, compute it from `z` with `2 * pnorm(-abs(z))`. Fixed on the development version, shipping in inferr 0.3.4.
+- A goodness-of-fit table with a category that has zero expected and zero observed count returns `NaN` ([#103](https://github.com/rsquaredacademy/inferr/issues/103)); until then, drop the unobserved category and renormalise the expected proportions.
+- A constant response in `ifr_oneway_anova()` prints `NaN` for F and Sig. next to finite R² values ([#100](https://github.com/rsquaredacademy/inferr/issues/100)); until then, check that the response has variation before the call. Fixed on the development version, shipping in inferr 0.3.4.
+- Some invalid inputs still return a number instead of an error: a standard deviation of zero or less in `ifr_os_var_test()`, a confidence level outside (0, 1), and a sample size of zero ([#99](https://github.com/rsquaredacademy/inferr/issues/99)); until then, validate the arguments before the call. Fixed on the development version, shipping in inferr 0.3.4.
+- The Satterthwaite degrees of freedom print and are stored as an integer ([#89](https://github.com/rsquaredacademy/inferr/issues/89)); the interval and p-value use the unrounded value. Until then, read it from `t.test(y ~ g, data = data)$parameter`. Fixed on the development version, shipping in inferr 0.3.4.
+- `ifr_ts_ind_ttest()` groups the two samples in the order the groups first appear in the data, not in the order of the factor levels, so the sign of the mean difference can flip. The fix is merged on the development version ([#109](https://github.com/rsquaredacademy/inferr/pull/109), [@chenyangsu](https://github.com/chenyangsu)). Until then, read the group labels in the output, or sort the rows so the reference group comes first, for example `data[order(data$channel), ]`.
 
 ## Install and links
 
