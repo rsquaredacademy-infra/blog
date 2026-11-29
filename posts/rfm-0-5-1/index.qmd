@@ -205,10 +205,11 @@ Champions have the highest median amount at 868.00 and At Risk the next at 816.0
 
 ## What to do with each segment
 
-One row per segment: who the rule catches, what to do, where to do it, what to avoid, and the number to watch. Every count and share is joined from `rfm_segment_summary()`.
+One row per segment: who the rule catches, what to do, where to do it, what to avoid, and the number to watch. "Who" describes each rule; because the rules overlap and the first match wins, a customer who fits two rules gets the earlier one. Counts and shares come from `rfm_segment_summary()` above; R, F and M are the recency, frequency and monetary scores, 1–5, 5 the best.
 
 ```{r}
 #| label: actions
+#| echo: false
 #| results: asis
 segment_actions <- data.frame(
   segment = c(
@@ -217,16 +218,16 @@ segment_actions <- data.frame(
     "Need Attention", "Promising"
   ),
   who = c(
-    "Recent, most frequent and top three on money",
-    "Recent to mid, frequent and mid to high on money",
-    "Oldest fifth, any frequency, any spend",
-    "Latest fifth on recency, fewest orders, any spend",
-    "Mid recency, low frequency and low to mid spend",
-    "Oldest two fifths, frequent and high spend",
-    "Latest fifth on all three scores",
-    "Oldest two fifths, frequent enough and high spend",
-    "Oldest three fifths, frequent and mid to high spend",
-    "Mid recency, mid frequency and top three on money"
+    "Bought fairly recently, order often, spend above the bottom fifth (R 3–5, F 3–5, M 2–5)",
+    "Middle on all three: recency, orders and spend (R 2–4, F 2–4, M 2–4)",
+    "Bought least recently, any number of orders, any spend (R 1, F 1–5, M 1–5)",
+    "Bought recently, few to some orders, any spend (R 4–5, F 1–3, M 1–5)",
+    "Middling recency, few to some orders, low to mid spend (R 2–3, F 1–3, M 1–4)",
+    "Haven't bought lately, ordered often, spent the most (R 1–2, F 3–4, M 4–5)",
+    "Bought most recently, order most often, spend the most (R 5, F 5, M 5)",
+    "Haven't bought lately, ordered at least now and then, spent the most (R 1–2, F 2–5, M 4–5)",
+    "Least to middling recency, order often, mid to high spend (R 1–3, F 3–5, M 3–5)",
+    "Fairly recent, few to some orders, mid to high spend (R 3–4, F 1–3, M 3–5)"
   ),
   action = c(
     "Cross-sell the next category and point a loyalty tier at Champions",
