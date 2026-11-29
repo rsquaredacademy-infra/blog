@@ -1,5 +1,5 @@
 ---
-title: "inferr 0.3.3"
+title: "inferr 0.3.3: classical hypothesis tests with report-style output"
 author: "Aravind Hebbali"
 date: "2026-11-29"
 draft: false
@@ -16,7 +16,7 @@ include-in-header:
     <meta property="article:published_time" content="2026-11-29">
     <meta property="article:author" content="Aravind Hebbali">
     <meta property="og:image" content="https://blog.rsquaredacademy.com/img/inferr-0-3-3.png">
-    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "inferr 0.3.3", "datePublished": "2026-11-29", "author": {"@type": "Person", "name": "Aravind Hebbali", "url": "https://www.aravindhebbali.com/"}, "image": "https://blog.rsquaredacademy.com/img/inferr-0-3-3.png"}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "inferr 0.3.3: classical hypothesis tests with report-style output", "datePublished": "2026-11-29", "author": {"@type": "Person", "name": "Aravind Hebbali", "url": "https://www.aravindhebbali.com/"}, "image": "https://blog.rsquaredacademy.com/img/inferr-0-3-3.png"}</script>
 ---
 
 inferr 0.3.3
@@ -30,7 +30,13 @@ stopifnot(packageVersion("inferr") == "0.3.3")
 library(inferr)
 ```
 
-`inferr` runs the standard hypothesis tests — one-sample, paired and independent t tests, variance and proportion tests, the binomial test, ANOVA, chi-square tests, Levene's test, McNemar, Cochran's Q and the runs test — from a data frame and column names, and prints the result as a table. Version 0.3.3 tightens the numbers in those tables and the checks in front of them. The 0.3.x line rebuilt the API around a data frame and column names; 0.3.1 and 0.3.2 were patch releases.
+inferr (with two r's) runs the standard hypothesis tests — one-sample, paired and independent t tests, variance and proportion tests, the binomial test, ANOVA, chi-square tests, Levene's test, McNemar, Cochran's Q and the runs test — from a data frame and column names, and prints the result as a table. Version 0.3.3 tightens the numbers in those tables and the checks in front of them. The 0.3.x line rebuilt the API around a data frame and column names; 0.3.1 and 0.3.2 were patch releases.
+
+::: {.callout-note}
+## Not the same as infer
+
+`inferr` is a different package from [infer](https://infer.tidymodels.org/), the tidymodels package for statistical inference ([CRAN](https://cran.r-project.org/package=infer)). The names are one letter apart; the packages are not related.
+:::
 
 ## A t test in one call
 
@@ -55,6 +61,23 @@ ifr_os_t_test(orders, spend, mu = 100)
 ```
 
 The output carries the sample statistics and the test in one table: average order value 113.51, a difference of 13.51 from the target, and a 95% interval of 2.40 to 24.62 that excludes zero (p = 0.017). You name the data frame and the column; inferr builds the table. The one-sample t test is the first test in the README.
+
+## Which one should you use?
+
+`infer` and `inferr` answer different questions, and a project may well use both. The lists below are a starting point.
+
+**Choose infer if you want to…**
+
+- run permutation tests and bootstrap confidence intervals
+- follow one consistent specify → hypothesize → generate → calculate → visualize workflow
+- visualise the null distribution and shade p-values or confidence intervals
+- teach the logic of inference
+- get tidy tibble results for pipelines
+
+**Choose inferr if you want to…**
+
+- run a classical test in one call and get a full printed report: descriptive statistics, a confidence interval, and the lower-, upper- and two-tailed results together
+- use tests such as Levene's test, McNemar's test, Cochran's Q, the runs test, the binomial test and tests for variances
 
 ## What this release adds
 
@@ -165,5 +188,7 @@ The open issues that affect printed results, with a workaround for each:
 #| eval: false
 install.packages("inferr")
 ```
+
+The `infer_*` function names are deprecated aliases; use the `ifr_*` names.
 
 The full list of changes is in the [release notes](https://inferr.rsquaredacademy.com/news/). Documentation and examples are at [inferr.rsquaredacademy.com](https://inferr.rsquaredacademy.com); report problems at [github.com/rsquaredacademy/inferr/issues](https://github.com/rsquaredacademy/inferr/issues).
