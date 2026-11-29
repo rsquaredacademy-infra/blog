@@ -100,18 +100,18 @@ In 0.3.2 the intercept-only model keeps the fitted model's response, offset and 
 
 ## Does the Gini index agree with the AUC?
 
-The Gini index is usually reported beside the AUC in credit scoring, under the convention $G = 2 \times \mathrm{AUC} - 1$. For the bank marketing model below, the ROC curve is:
+The Gini index is usually reported beside the AUC in credit scoring, under the convention $G = 2 \times \mathrm{AUC} - 1$. The bank marketing model below uses only predictors known before the call (`loan`, `housing` and `campaign`). The ROC curve is:
 
 ```{r}
 #| label: gini-model
-m <- glm(y ~ duration + loan + housing + campaign, data = bank_marketing, family = binomial)
+m <- glm(y ~ loan + housing + campaign, data = bank_marketing, family = binomial)
 g <- blr_gains_table(m)
 ```
 
 ```{r}
 #| label: fig-roc
 #| fig-cap: "ROC curve for the bank marketing model."
-#| fig-alt: "ROC curve for the bank marketing model, with sensitivity on the y-axis against 1 minus specificity on the x-axis. The curve rises from 0% to 100% and stays well above the diagonal reference line."
+#| fig-alt: "ROC curve for the bank marketing model, with sensitivity on the y-axis against 1 minus specificity on the x-axis. The curve rises from 0% to 100% and stays above the diagonal reference line."
 #| fig-width: 6.5
 #| fig-height: 5
 blr_roc_curve(g)
@@ -145,12 +145,12 @@ c(observations = sum(g$gains_table$total), events = sum(g$gains_table$`1`))
 
 A likelihood ratio test compares a full model with a reduced one. Its degrees of freedom are the difference in the number of estimated parameters, which is also the difference in residual degrees of freedom.
 
-`job` has 12 levels, so adding it to a model with `duration` and `loan` adds 11 parameters:
+`job` has 12 levels, so adding it to a model with `loan` adds 11 parameters:
 
 ```{r}
 #| label: lr-models
-m_red <- glm(y ~ duration + loan, data = bank_marketing, family = binomial)
-m_full <- glm(y ~ duration + loan + job, data = bank_marketing, family = binomial)
+m_red <- glm(y ~ loan, data = bank_marketing, family = binomial)
+m_full <- glm(y ~ loan + job, data = bank_marketing, family = binomial)
 c(resid_df_reduced = m_red$df.residual, resid_df_full = m_full$df.residual)
 ```
 
@@ -181,7 +181,7 @@ blorr's tests and plots assume a binary response with a logit link. Version 0.3.
 ```{r}
 #| label: non-logit
 #| error: true
-m_q <- glm(y ~ duration, data = bank_marketing, family = quasibinomial)
+m_q <- glm(y ~ balance, data = bank_marketing, family = quasibinomial)
 blr_regress(m_q)
 ```
 
