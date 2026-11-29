@@ -110,27 +110,27 @@ In 0.2.1 the cuts went through the ties: five bins, four of them labelled `0` to
 
 ## Score new customers safely
 
-Can a saved set of bins score a customer outside the training range? Credit teams cap a long tail so a handful of extreme values do not set the cuts. Cap `duration` at 100 and 600 seconds and ask for four bins:
+Can a saved set of bins score a customer outside the training range? Credit teams cap a long tail so a handful of extreme values do not set the cuts. `balance` runs from -1,941 to 57,435 and is known before contact, so cap it at 0 and 5,000 and ask for four bins:
 
 ```{r}
 #| label: winsorize
 bins <- rbin_winsorize(
-  mbank[, c("duration", "y")], y, duration,
-  bins = 4, min_val = 100, max_val = 600
+  mbank[, c("balance", "y")], y, balance,
+  bins = 4, min_val = 0, max_val = 5000
 )
 bins
 ```
 
-The cuts are 225, 350 and 475, and the top bin holds 617 customers with a weight of evidence of -1.70. The clamps are stored with the bins, so scoring new records uses the same ones:
+The cuts are 1,250, 2,500 and 3,750, inside the clamps; the first bin holds 3,262 customers, and the top bin holds 399 with a weight of evidence of -0.37, for an information value of 0.06. The clamps are stored with the bins, so scoring new records uses the same ones:
 
 ```{r}
 #| label: score-clamped
-rbin_create(data.frame(duration = c(50, 100, 350, 600, 900)), duration, bins)
+rbin_create(data.frame(balance = c(-500, 0, 400, 5000, 9000)), balance, bins)
 ```
 
-Each value gets one row, with one dummy column marked for the bin it falls in; 50 and 900 fall outside the clamps into the outer bins.
+Each value gets one row, with one dummy column marked for the bin it falls in; -500 falls below the floor into the first bin, and 5,000 and 9,000 sit at or above the ceiling in the last one.
 
-In 0.2.1 the cuts (133.25, 249.5 and 365.75) did not follow the clamps, and the object it saved could not be scored at all: `rbin_create()` stopped on a length mismatch.
+In 0.2.1 a floor of 0 was not handled: every cut printed as the raw minimum (-1941), each of the four rows counted all 4,521 customers for an information value of 0, and the object it saved could not be scored at all: `rbin_create()` stopped on a length mismatch.
 
 rbin takes its cut points from finite predictor values up to 1e300 in absolute value and stops beyond that with a message.
 
@@ -158,7 +158,7 @@ If you report bin counts, weight of evidence, information value or dummy variabl
 |---|---|
 | Equal-frequency bins with missing predictors | Missing rows get their own bin, the cuts come from rows with a value, and the top interval count and total information value move (1,130 to 1,103; 0.06 to 0.04 in the `age` example) |
 | Bins on tied values | Tied values stay in one bin: ask for 5, get the 2 it can build, and the dummies follow the bins returned |
-| Winsorized bins | The clamps bound the fit and the score; a saved 0.2.1 object could not be scored, and `rbin_create()` stopped on a length mismatch |
+| Winsorized bins | The clamps bound the fit and the score; a saved 0.2.1 object ignored them, could not be scored, and `rbin_create()` stopped on a length mismatch |
 | Bins with missing responses | Rows without an outcome are dropped with a warning that gives the count, and the summary describes the complete cases |
 
 ## Other improvements
