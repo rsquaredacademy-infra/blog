@@ -61,7 +61,7 @@ ds_summary_stats(orders, order_value)
 
 N reads 600 and Missing 40: the 40 orders with no value stay on their own line, and the other statistics use the 560 that remain.
 
-Most descriptr functions also take a plain vector. This call prints the same summary for the column on its own:
+The summary functions (`ds_summary_stats()`, the `ds_measures_*()` family and `ds_percentiles()`) also take a plain numeric vector. This call prints the same summary for the column on its own:
 
 ```{r}
 #| label: summary-stats-vector
@@ -186,6 +186,8 @@ If you saved frequency tables, summaries or extreme-observation row numbers from
 ## Known issues
 
 Data frames with columns named `var`, `vars` or `values` lose those columns in `ds_measures_variation()`, `ds_measures_symmetry()`, `ds_percentiles()` and `ds_tidy_stats()` ([#164](https://github.com/rsquaredacademy/descriptr/pull/164)); a fix is in review. Until it lands, rename those columns before calling the four functions.
+
+`ds_freq_table()` given a plain vector, and `ds_std_error()` given anything other than a numeric vector, stop with an unclear error; `ds_std_error()` on a text vector returns `NA` with only a warning ([#166](https://github.com/rsquaredacademy/descriptr/issues/166)). Until the fix ships, pass `ds_freq_table()` a data frame and a column, and give `ds_std_error()` a numeric vector.
 
 ## Install from CRAN
 
