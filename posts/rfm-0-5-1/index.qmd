@@ -136,7 +136,7 @@ c(
 
 Every monetary score is unchanged, and the two totals differ by exactly the factor applied. On rfm 0.5.0 the same comparison moved 2 of the 995 monetary scores and 1 segment, because a unit was added to each cut point.
 
-**What to do:** if you converted amounts between currency units and kept the old scores, re-score in the unit you report.
+**What to do:** if you kept scores from before a currency conversion, re-score in the unit you report.
 
 ### A bin count for each score
 
@@ -193,7 +193,7 @@ rfm_days <- rfm_table_customer(
 identical(rfm_date$rfm$rfm_score, rfm_days$rfm$rfm_score)
 ```
 
-The date is turned into days against the analysis date, so a stored day count can differ by one; the scores match.
+The date is turned into days against the analysis date; the scores match.
 
 One row per customer is also enforced, instead of multiplying rows and totals when an id repeats:
 
@@ -219,7 +219,7 @@ rfm_table_customer(
 ### What came in 0.3.0 to 0.5.0
 
 - 0.5.0 attaches the package offline: no network check, no update prompt and no interactive `install.packages()` at run time. The report template is copied instead of renamed, so edits to a generated report survive, and the optional plotting engines move to `Suggests`.
-- 0.4.0 fixes customer-level input with a missing column ([#92](https://github.com/rsquaredacademy/rfm/issues/92)) and a wrong customer id ([#96](https://github.com/rsquaredacademy/rfm/issues/96)).
+- 0.4.0 fixes customer-level input with a missing column ([#92](https://github.com/rsquaredacademy/rfm/issues/92)) and a customer id fault ([#96](https://github.com/rsquaredacademy/rfm/issues/96)).
 - 0.3.0 adds `rfm_segment_summary()`, `rfm_create_report()` for a full segmentation report, customer-level input with both a date and a day count, and interactive plots through plotly and animation through gganimate.
 
 `rfm_segment_summary()` returns customers, orders, revenue and average order value for a labelled frame in one call:
@@ -311,7 +311,7 @@ Champions are 202 customers (20.3%) and 31.0% of revenue. At risk (high value) i
 
 ## Known issues
 
-One issue is open in the package tracker and it affects how scores are assigned: recency, frequency and monetary are each binned independently, and nested binning, where frequency is scored inside each recency bin, is not available yet ([#81](https://github.com/rsquaredacademy/rfm/issues/81)). Until then, pass your own thresholds with `recency_bins`, `frequency_bins` and `monetary_bins`, or build nested bins yourself with `case_when()` on the scores.
+No open issue in the rfm tracker changes a result in 0.5.1. Planned next: nested binning, where frequency is scored inside each recency bin and monetary inside each recency-frequency bin ([#81](https://github.com/rsquaredacademy/rfm/issues/81)).
 
 ## Install and links
 
