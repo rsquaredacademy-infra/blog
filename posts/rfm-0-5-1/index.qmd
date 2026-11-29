@@ -26,6 +26,13 @@ rfm 0.5.1
 ```{=html}
 <style>
 .ba-note{font-size:.88rem;color:#57606a;border-left:3px solid #d0d7de;padding-left:.75rem;margin:.5rem 0 1.25rem}
+.seg-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:.9rem;margin:1rem 0 1.5rem}
+.seg-card{border:1px solid #d0d7de;border-radius:6px;padding:.7rem .85rem;font-size:.88rem;line-height:1.45}
+.seg-title{margin:0 0 .35rem;font-weight:600;border-left:4px solid;padding-left:.5rem}
+.seg-who{margin:0 0 .5rem;color:#57606a;font-size:.82rem}
+.seg-card dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:.25rem .6rem}
+.seg-card dt{font-weight:600;color:#57606a;white-space:nowrap}
+.seg-card dd{margin:0}
 </style>
 ```
 
@@ -35,6 +42,7 @@ rfm 0.5.1
 stopifnot(packageVersion("rfm") == "0.5.1")
 library(rfm)
 library(dplyr)
+library(tidyr)
 library(ggplot2)
 ```
 
@@ -65,11 +73,51 @@ rfm_result
 c(orders = nrow(rfm_data_orders), customers = nrow(rfm_result$rfm))
 ```
 
+The score counts show where the quantile cuts land: recency and monetary come out near even, while frequency does not, because many customers share the same order count.
+
+```{r}
+#| label: fig-score-counts
+#| fig-cap: "Customer counts by score, one panel per dimension, from the 0.5.1 score table."
+#| fig-alt: "Three panels of bars counting customers by score. Recency: 197, 201, 198, 199 and 200 for scores 1 to 5. Frequency: 268, 187, 176, 244 and 120. Monetary: 199, 201, 197, 203 and 195."
+#| fig-width: 6.5
+#| fig-height: 2.5
+score_counts <- rfm_result$rfm %>%
+  select(recency_score, frequency_score, monetary_score) %>%
+  pivot_longer(everything(), names_to = "dimension", values_to = "score") %>%
+  mutate(
+    dimension = factor(
+      recode(
+        dimension,
+        recency_score = "Recency",
+        frequency_score = "Frequency",
+        monetary_score = "Monetary"
+      ),
+      levels = c("Recency", "Frequency", "Monetary")
+    )
+  ) %>%
+  count(dimension, score)
+
+ggplot(score_counts, aes(score, n)) +
+  geom_col(fill = "#3c54be", width = 0.8) +
+  geom_text(aes(label = n), vjust = -0.4, size = 3.3) +
+  facet_wrap(~dimension) +
+  scale_x_continuous(breaks = 1:5) +
+  scale_y_continuous(limits = c(0, 295), expand = c(0, 0)) +
+  labs(x = "Score", y = "Customers") +
+  theme_minimal(base_size = 12) +
+  theme(
+    panel.grid.minor = element_blank(),
+    panel.grid.major.x = element_blank()
+  )
+```
+
 The arithmetic of RFM is simple and the edges are not: which bin a value on a cut point falls in, how ties are handled, and which segment rule wins when two rules overlap. `rfm` fixes those choices once, returns the thresholds it used, and applies the rules in the order you give them.
 
 What the package promises is narrow: scores run from 1 to the number of bins you ask for, automatic cut points come from the quantiles of your own data, custom thresholds are lower-inclusive, and revenue is summed exactly as the column gives it.
 
 ## Six segments
+
+![Illustration.](/img/rfm-0-5-1-flow.jpg){#fig-flow fig-alt="Illustration: orders and receipts flow into three score dials, which sort customers into six coloured groups." width="100%"}
 
 The recency score crossed with a combined frequency-monetary score, `fm = round((F + M) / 2)`, gives six segments: that is the scheme the development docs recommend. CRAN 0.5.1 has no six-segment function, so the code below runs on the 0.5.1 scores with the rules from the [development docs](https://rfm.rsquaredacademy.com/dev/); they cover all 25 recency × fm cells exactly once, so every customer lands in one segment and there is no `Others` row.
 
@@ -89,22 +137,49 @@ six_levels <- c(
   "At risk (high value)", "Lost / hibernating"
 )
 
+six_pal <- c(
+  "Champions" = "#2f479f",
+  "Loyal" = "#5170d6",
+  "New / promising" = "#3f9bbf",
+  "Needs attention" = "#e0a13a",
+  "At risk (high value)" = "#b8442c",
+  "Lost / hibernating" = "#8b95a6"
+)
+six_label <- c(
+  "Champions" = "white", "Loyal" = "white", "New / promising" = "white",
+  "Needs attention" = "#1b1f24", "At risk (high value)" = "white",
+  "Lost / hibernating" = "white"
+)
+
+six_segment <- function(recency_score, fm) {
+  case_when(
+    recency_score >= 4 & fm >= 4 ~ "Champions",
+    (recency_score == 3 & fm >= 4) |
+      (recency_score >= 4 & fm == 3) ~ "Loyal",
+    recency_score >= 4 & fm <= 2 ~ "New / promising",
+    recency_score == 3 & fm <= 3 ~ "Needs attention",
+    recency_score <= 2 & fm >= 3 ~ "At risk (high value)",
+    recency_score <= 2 & fm <= 2 ~ "Lost / hibernating"
+  )
+}
+
 six <- rfm_result$rfm %>%
   mutate(
     fm = round((frequency_score + monetary_score) / 2),
-    segment = case_when(
-      recency_score >= 4 & fm >= 4 ~ "Champions",
-      (recency_score == 3 & fm >= 4) |
-        (recency_score >= 4 & fm == 3) ~ "Loyal",
-      recency_score >= 4 & fm <= 2 ~ "New / promising",
-      recency_score == 3 & fm <= 3 ~ "Needs attention",
-      recency_score <= 2 & fm >= 3 ~ "At risk (high value)",
-      recency_score <= 2 & fm <= 2 ~ "Lost / hibernating"
-    ),
-    segment = factor(segment, levels = six_levels)
+    segment = factor(six_segment(recency_score, fm), levels = six_levels)
   )
 
 count(six, segment)
+
+six_cells <- expand_grid(recency_score = 1:5, fm = 1:5) %>%
+  mutate(segment = factor(six_segment(recency_score, fm), levels = six_levels)) %>%
+  left_join(count(six, recency_score, fm), by = c("recency_score", "fm"))
+
+c(
+  cells = nrow(six_cells),
+  customers = sum(six_cells$n),
+  unassigned = sum(is.na(six_cells$segment))
+)
 ```
 
 The revenue behind each segment and its share of the total:
@@ -126,28 +201,184 @@ six_revenue <- six %>%
   ) %>%
   arrange(desc(pct_revenue))
 
+seg_line <- function(s) {
+  r <- six_revenue[six_revenue$segment == s, ]
+  sprintf(
+    "%d customers (%.1f%%) and %.1f%% of revenue",
+    r$customers, r$pct_customers, r$pct_revenue
+  )
+}
+
 six_revenue
 ```
 
+Where each score pair lands, and how many customers it holds:
+
+
 ```{r}
-#| label: fig-revenue-share
-#| fig-cap: "Share of revenue by segment, from the six segments built on the rfm 0.5.1 scores."
-#| fig-alt: "Horizontal bar chart of share of revenue by segment: Champions 31.0%, At risk (high value) 21.4%, Loyal 17.6%, Lost / hibernating 13.3%, New / promising 9.0% and Needs attention 7.7%."
-#| fig-width: 7
-#| fig-height: 4
-ggplot(six_revenue, aes(x = reorder(segment, pct_revenue), y = pct_revenue)) +
-  geom_col(fill = "#3c54be") +
-  geom_text(
-    aes(label = paste0(sprintf("%.1f", pct_revenue), "%")),
-    hjust = -0.15, size = 3.4
-  ) +
-  coord_flip() +
-  scale_y_continuous(limits = c(0, 35), expand = expansion(mult = c(0, 0.02))) +
-  labs(x = NULL, y = "Share of revenue (%)") +
-  theme_minimal(base_size = 11)
+#| label: fig-rfm-grid
+#| fig-cap: "Customers by recency score and frequency-monetary score, coloured by segment: recency 5 is the most recent, and every cell belongs to exactly one segment."
+#| fig-alt: "5 by 5 tile grid. Frequency-monetary score 1 to 5 runs across, recency score 1 to 5 up, and each cell is filled with its segment colour and labelled with a customer count. Lost / hibernating fills the bottom-left block at recency 1 and 2, FM 1 and 2: 75, 71, 28, 63. At risk (high value) fills FM 3 to 5 at recency 1 and 2: 12, 37, 2, 21, 70, 19. Needs attention fills recency 3 at FM 1 to 3: 22, 64, 26. New / promising fills recency 4 and 5 at FM 1 and 2: 21, 54, 17, 52. Loyal fills recency 3 at FM 4 and 5 and recency 4 and 5 at FM 3: 69, 17, 24, 29. Champions fills recency 4 and 5 at FM 4 and 5: 68, 32, 67, 35. The 25 cells hold all 995 customers."
+#| fig-width: 6
+#| fig-height: 5.4
+p_grid <- ggplot(six_cells, aes(fm, recency_score)) +
+  geom_tile(aes(fill = segment), colour = "white", linewidth = 1.2) +
+  geom_text(aes(label = n, colour = segment), size = 4.2, fontface = "bold") +
+  scale_fill_manual(values = six_pal, drop = FALSE) +
+  scale_colour_manual(values = six_label, drop = FALSE) +
+  scale_x_continuous(breaks = 1:5, expand = c(0, 0)) +
+  scale_y_continuous(breaks = 1:5, expand = c(0, 0)) +
+  labs(x = "Frequency-monetary score (FM)", y = "Recency score") +
+  theme_minimal(base_size = 11) +
+  theme(legend.position = "none", panel.grid = element_blank())
+
+p_grid
 ```
 
-Champions are 202 customers (20.3%) and 31.0% of revenue. At risk (high value) is 161 customers (16.2%) and 21.4% of revenue, with the highest average order of the six. Lost / hibernating is the largest group at 237 customers (23.8%) but 13.3% of revenue.
+The gap between the two dots is what the segment contributes in revenue against its weight in customers:
+
+
+```{r}
+#| label: fig-grid-social
+#| include: false
+# Social export, not shown in the post: the same grid at 1200 x 1200.
+dir.create("F:/pm/social/2026-12/img", showWarnings = FALSE, recursive = TRUE)
+ggsave(
+  "F:/pm/social/2026-12/img/post-rfm-0-5-1-grid.png",
+  p_grid +
+    labs(
+      title = "Where the 995 customers sit",
+      subtitle = "Recency score (5 = most recent) x frequency-monetary score, rfm 0.5.1"
+    ) +
+    theme(
+      plot.title = element_text(colour = "#3c54be", face = "bold", size = 14),
+      plot.subtitle = element_text(colour = "#57606a", size = 10)
+    ),
+  width = 7.5, height = 7.5, dpi = 160, bg = "white"
+)
+```
+
+```{r}
+#| label: fig-shares
+#| fig-cap: "Share of customers and share of revenue by segment, on one row per segment. Shares are rounded to one decimal."
+#| fig-alt: "Dumbbell chart, one row per segment, with a grey dot for share of customers and a blue dot for share of revenue: Champions 20.3 and 31.0, At risk (high value) 16.2 and 21.4, Loyal 14.0 and 17.6, Lost / hibernating 23.8 and 13.3, New / promising 14.5 and 9.0, Needs attention 11.3 and 7.7."
+#| fig-width: 6.5
+#| fig-height: 3.8
+shares <- six_revenue %>%
+  mutate(segment = reorder(segment, pct_revenue)) %>%
+  select(segment, pct_customers, pct_revenue) %>%
+  pivot_longer(-segment, names_to = "metric", values_to = "pct") %>%
+  mutate(
+    metric = recode(
+      metric,
+      pct_customers = "Customers", pct_revenue = "Revenue"
+    )
+  )
+
+ggplot(shares) +
+  geom_segment(
+    data = six_revenue %>% mutate(segment = reorder(segment, pct_revenue)),
+    aes(
+      y = segment, yend = segment,
+      x = pct_customers, xend = pct_revenue
+    ),
+    colour = "#c9d0d9", linewidth = 2.8
+  ) +
+  geom_point(aes(pct, segment, colour = metric), size = 3.6) +
+  geom_text(
+    aes(pct, segment, colour = metric, label = sprintf("%.1f", pct)),
+    vjust = -1.5, size = 3.6, show.legend = FALSE
+  ) +
+  scale_colour_manual(values = c(Customers = "#8b95a6", Revenue = "#3c54be")) +
+  scale_x_continuous(limits = c(0, 33), expand = expansion(mult = c(0, 0.02))) +
+  labs(x = "Share of total (%)", y = NULL, colour = NULL) +
+  theme_minimal(base_size = 12) +
+  theme(legend.position = "top", legend.justification = "left")
+```
+
+Champions are `r seg_line("Champions")`. At risk (high value) is `r seg_line("At risk (high value)")`, with the highest average order of the six. Lost / hibernating is the largest group at `r seg_line("Lost / hibernating")`.
+
+## What to do with each segment
+
+One card per segment, in the order of the rules table: who they are, the offer, the channel, what to avoid, and the number that says whether it worked. Every count and share below is joined from `six_revenue`.
+
+```{r}
+#| label: actions
+#| results: asis
+six_actions <- data.frame(
+  segment = six_levels,
+  who = c(
+    "Bought recently, often and at a high value",
+    "Recent at a middle value, or high value and a little slower",
+    "Ordered recently, but only a little so far",
+    "A last order in the middle of the window, low spend so far",
+    "High value, and no order for the oldest two fifths of the window",
+    "Low value, and no order for the oldest two fifths of the window"
+  ),
+  action = c(
+    "Early access to new stock and a referral invite; reward them",
+    "Cross-sell into the next category, and a loyalty tier that points at Champions",
+    "Onboarding email and a second-purchase nudge with a time limit",
+    "A timely reminder, and a light offer on what they looked at",
+    "Win-back: personal outreach and the strongest offer you have",
+    "One low-cost reactivation email, or suppress to save the spend"
+  ),
+  channel = c(
+    "Email, and an account manager on business accounts",
+    "Email, in-app for app users",
+    "Email, in-app or SMS",
+    "Email, SMS if they opted in",
+    "Account manager or phone first, then email",
+    "Email only, no SMS spend"
+  ),
+  avoid = c(
+    "No blanket discount: they would have paid full price",
+    "Don't treat them as Champions yet, and don't discount to keep them",
+    "No win-back language, and no deep discount on a first repeat",
+    "Don't spend the win-back budget here, and skip the deep discount",
+    "No mass campaign: the value justifies one-to-one contact",
+    "Don't keep mailing them: it costs money and hurts deliverability"
+  ),
+  metric = c(
+    "Repeat-purchase rate and average order value",
+    "Share moving up to Champions, and second-category purchases",
+    "Second-purchase rate within 60 days",
+    "Return rate over the next 30 days",
+    "Win-back rate and revenue recovered",
+    "Win-back rate, and churn against list cost"
+  ),
+  stringsAsFactors = FALSE
+) %>%
+  left_join(
+    six_revenue %>%
+      mutate(segment = as.character(segment)) %>%
+      select(segment, customers, pct_customers, pct_revenue),
+    by = "segment"
+  )
+
+seg_card <- function(r) {
+  sprintf(
+    paste0(
+      '<div class="seg-card"><p class="seg-title" style="border-left-color:%s">',
+      '%s</p><p class="seg-who">%s. %d customers, %.1f%% of customers and ',
+      '%.1f%% of revenue.</p><dl><dt>Offer</dt><dd>%s</dd>',
+      '<dt>Channel</dt><dd>%s</dd><dt>Avoid</dt><dd>%s</dd>',
+      '<dt>Metric</dt><dd>%s</dd></dl></div>'
+    ),
+    six_pal[r$segment], r$segment, r$who, r$customers,
+    r$pct_customers, r$pct_revenue,
+    r$action, r$channel, r$avoid, r$metric
+  )
+}
+
+cat(
+  '<div class="seg-cards">\n',
+  paste(vapply(seq_len(nrow(six_actions)), function(i) {
+    seg_card(six_actions[i, ])
+  }, character(1)), collapse = "\n"),
+  "\n</div>\n"
+)
+```
 
 ## Classic segments
 
