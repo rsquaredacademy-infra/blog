@@ -220,7 +220,7 @@ Where each score pair lands, and how many customers it holds:
 #| fig-cap: "Customers by recency score and frequency-monetary score, coloured by segment: recency 5 is the most recent, and every cell belongs to exactly one segment."
 #| fig-alt: "5 by 5 tile grid. Frequency-monetary score 1 to 5 runs across, recency score 1 to 5 up, and each cell is filled with its segment colour and labelled with a customer count. Lost / hibernating fills the bottom-left block at recency 1 and 2, FM 1 and 2: 75, 71, 28, 63. At risk (high value) fills FM 3 to 5 at recency 1 and 2: 12, 37, 2, 21, 70, 19. Needs attention fills recency 3 at FM 1 to 3: 22, 64, 26. New / promising fills recency 4 and 5 at FM 1 and 2: 21, 54, 17, 52. Loyal fills recency 3 at FM 4 and 5 and recency 4 and 5 at FM 3: 69, 17, 24, 29. Champions fills recency 4 and 5 at FM 4 and 5: 68, 32, 67, 35. The 25 cells hold all 995 customers."
 #| fig-width: 6
-#| fig-height: 5.4
+#| fig-height: 6
 p_grid <- ggplot(six_cells, aes(fm, recency_score)) +
   geom_tile(aes(fill = segment), colour = "white", linewidth = 1.2) +
   geom_text(aes(label = n, colour = segment), size = 4.2, fontface = "bold") +
@@ -229,8 +229,9 @@ p_grid <- ggplot(six_cells, aes(fm, recency_score)) +
   scale_x_continuous(breaks = 1:5, expand = c(0, 0)) +
   scale_y_continuous(breaks = 1:5, expand = c(0, 0)) +
   labs(x = "Frequency-monetary score (FM)", y = "Recency score") +
+  guides(colour = "none", fill = guide_legend(nrow = 2, title = NULL)) +
   theme_minimal(base_size = 11) +
-  theme(legend.position = "none", panel.grid = element_blank())
+  theme(legend.position = "bottom", panel.grid = element_blank())
 
 p_grid
 ```
