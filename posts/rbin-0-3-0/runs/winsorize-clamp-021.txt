@@ -1,0 +1,27 @@
+rbin 0.2.1 
+
+Balance range: -1941 to 57435 
+
+Warning message:
+In max(head(z, min_val)) : no non-missing arguments to max; returning -Inf
+Binning Summary
+------------------------------
+Method               Winsorize 
+Response             y 
+Predictor            balance 
+Bins                 4 
+Count                18084 
+Goods                2068 
+Bads                 16016 
+Entropy              2.05 
+Information Value    0 
+
+
+  cut_point bin_count good  bad woe iv   entropy
+1   < -1941      4521  517 4004   0  0 0.5129145
+2   < -1941      4521  517 4004   0  0 0.5129145
+3   < -1941      4521  517 4004   0  0 0.5129145
+4  >= -1941      4521  517 4004   0  0 0.5129145
+
+Scoring balances outside the training range:
+Error: 'names' attribute [4] must be the same length as the vector [0] 

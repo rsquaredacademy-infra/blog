@@ -1,0 +1,30 @@
+rbin 0.3.0 
+
+Balance range: -1941 to 57435 
+
+Binning Summary
+------------------------------
+Method               Winsorize 
+Response             y 
+Predictor            balance 
+Bins                 4 
+Count                4521 
+Goods                517 
+Bads                 4004 
+Entropy              0.51 
+Information Value    0.06 
+
+
+  cut_point bin_count good  bad        woe          iv   entropy
+1    < 1250      3262  326 2936  0.1508997 0.015498279 0.4688012
+2    < 2500       577   75  502 -0.1458943 0.002873106 0.5573907
+3    < 3750       283   53  230 -0.5792189 0.026106524 0.6957448
+4   >= 3750       399   63  336 -0.3730298 0.014153044 0.6292492
+
+Scoring balances outside the training range:
+  balance balance_<_1250 balance_<_2500 balance_<_3750 balance_>=_3750
+1    -500              1              0              0               0
+2       0              1              0              0               0
+3     400              1              0              0               0
+4    5000              0              0              0               1
+5    9000              0              0              0               1
