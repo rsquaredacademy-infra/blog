@@ -37,10 +37,10 @@ website:
       - href: https://rweekly.org/
         text: R Weekly
     right:
-      - href: https://rsquared-academy.thinkific.com/
-        text: Explore Online Courses
       - icon: rss
         href: index.xml
+      - href: "https://app.rsquaredacademy.com/?utm_source=blog&utm_medium=nav&utm_campaign=own-sites"
+        text: Courses
   page-footer: |
     <div class="container">
     <div class="rqa-grid rqa-grid-4">
@@ -84,9 +84,15 @@ execute:
 format:
   html:
     theme: flatly
-    css: styles.css
+    css:
+      - styles.css
+      - _includes/course-ads/course-ads.css
     include-in-header:
       - _includes/site-kit-head.html
+    include-before-body:
+      - _includes/course-ads/before.html
+    include-after-body:
+      - _includes/course-ads/after.html
     toc: true
     toc-depth: 3
     code-copy: true

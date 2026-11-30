@@ -8,3 +8,6 @@ freeze: true
 
 # Per-post footer card (author + stubbed newsletter/Giscus activations).
 include-after-body: ../_includes/author-card.html
+
+# Course block under the TOC in the right margin sidebar of posts (home keeps the footer block).
+margin-footer: ../_includes/course-ads/side.html
