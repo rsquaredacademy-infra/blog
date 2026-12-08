@@ -179,7 +179,7 @@ The cache has no time expiry. For a fresh price on the same symbol, create a new
 
 Will the symbol check agree with the download?
 
-`validate()` returns the symbols Yahoo recognises, so a typo is caught before a batch call:
+`validate()` returns the symbols Yahoo recognizes, so a typo is caught before a batch call:
 
 ```{r}
 #| label: validate-dotted
