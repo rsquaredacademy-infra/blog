@@ -73,7 +73,7 @@ What the package promises is narrow: scores run from 1 to the number of bins you
 
 ## See the scores
 
-Every chart in this post comes from a package function. Each one draws from the table you built, so the scales, the labels and the colours are the package's own.
+Every chart in this post comes from a package function. Each one draws from the table you built, so the scales, the labels and the colors are the package's own.
 
 The heatmap answers the first question about a score table: where the money is. It draws one tile per pair of recency and frequency scores and fills it with the mean monetary value of the customers in that tile.
 
@@ -156,7 +156,7 @@ count(segments, segment) %>%
 
 The ten classic rules overlap, so a customer can fit more than one and the segment they land in depends on the order the rules are listed in, as the [development docs](https://rfm.rsquaredacademy.com/dev/) say.
 
-`rfm_segment_summary()` collapses the labelled table to one row per segment, with customers, orders, revenue and average order value:
+`rfm_segment_summary()` collapses the labeled table to one row per segment, with customers, orders, revenue and average order value:
 
 ```{r}
 #| label: segment-summary
@@ -325,7 +325,7 @@ The report uses the `DT`, `rmdformats` and `rmarkdown` packages, so install thos
 
 ## Six segments
 
-![Illustration.](/img/rfm-0-5-1-flow.jpg){#fig-flow fig-alt="Illustration: orders and receipts flow into three score dials, which sort customers into six coloured groups." width="100%"}
+![Illustration.](/img/rfm-0-5-1-flow.jpg){#fig-flow fig-alt="Illustration: orders and receipts flow into three score dials, which sort customers into six colored groups." width="100%"}
 
 The scheme we recommend crosses the recency score with a combined frequency-monetary score, which gives six segments. It is written up in the [development docs](https://rfm.rsquaredacademy.com/dev/), and built-in support is planned for a future release.
 
@@ -398,7 +398,7 @@ Three recency bins give scores up to 3, five frequency bins up to 5 and four mon
 
 ### Customer tables from a date or a day count
 
-Customer-level data usually arrives summarised: one row per customer, the number of orders, and either the date of the last visit or the days since it. 0.5.1 accepts either column, with or without a `recency_days` column in the data.
+Customer-level data usually arrives summarized: one row per customer, the number of orders, and either the date of the last visit or the days since it. 0.5.1 accepts either column, with or without a `recency_days` column in the data.
 
 ```{r}
 #| label: cust-date
