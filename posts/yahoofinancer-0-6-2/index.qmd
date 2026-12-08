@@ -68,7 +68,7 @@ If you read `Ticker$valuation_measures`, switch symbols on one `Ticker`, or chec
 
 Which quarter does this figure belong to?
 
-`Ticker$valuation_measures` returns market capitalisation, enterprise value and the price ratios, one row per observation date. The series do not all start on the same quarter: Berkshire Hathaway has a market capitalisation for 2025-06-30 but no price ratio, and a price ratio for 2025-09-30 but no market capitalisation.
+`Ticker$valuation_measures` returns market capitalization, enterprise value and the price ratios, one row per observation date. The series do not all start on the same quarter: Berkshire Hathaway has a market capitalization for 2025-06-30 but no price ratio, and a price ratio for 2025-09-30 but no market capitalization.
 
 ```{r}
 #| label: valuation-brk
@@ -85,8 +85,8 @@ Each series keeps its own dates, so every figure sits on the quarter it measures
 
 ```{r}
 #| label: fig-valuation-brk
-#| fig-cap: "Berkshire Hathaway's market capitalisation and PE ratio by quarter."
-#| fig-alt: "Two line charts of Berkshire Hathaway's quarterly market capitalisation and PE ratio. The market capitalisation has no value at 30 September 2025, and the PE ratio has none at 30 June 2025."
+#| fig-cap: "Berkshire Hathaway's market capitalization and PE ratio by quarter."
+#| fig-alt: "Two line charts of Berkshire Hathaway's quarterly market capitalization and PE ratio. The market capitalization has no value at 30 September 2025, and the PE ratio has none at 30 June 2025."
 #| fig-width: 7
 #| fig-height: 5
 library(ggplot2)
@@ -111,8 +111,8 @@ For two companies with complete series, the same field draws the comparison a re
 
 ```{r}
 #| label: fig-market-cap
-#| fig-cap: "Market capitalisation by quarter, AAPL and MSFT."
-#| fig-alt: "Line chart of quarterly market capitalisation in trillions of US dollars for AAPL and MSFT from September 2025 to September 2026. AAPL rises from 3.76 to 4.84 trillion dollars. MSFT falls from 3.85 trillion dollars to 2.75 trillion in March 2026 and recovers to 3.81 trillion by September."
+#| fig-cap: "Market capitalization by quarter, AAPL and MSFT."
+#| fig-alt: "Line chart of quarterly market capitalization in trillions of US dollars for AAPL and MSFT from September 2025 to September 2026. AAPL rises from 3.76 to 4.84 trillion dollars. MSFT falls from 3.85 trillion dollars to 2.75 trillion in March 2026 and recovers to 3.81 trillion by September."
 #| fig-width: 7
 #| fig-height: 4
 valuation <- rbind(
