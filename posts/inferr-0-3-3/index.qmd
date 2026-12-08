@@ -70,7 +70,7 @@ The output carries the sample statistics and the test in one table: average orde
 
 - run permutation tests and bootstrap confidence intervals
 - follow one consistent specify → hypothesize → generate → calculate → visualize workflow
-- visualise the null distribution and shade p-values or confidence intervals
+- visualize the null distribution and shade p-values or confidence intervals
 - teach the logic of inference
 - get tidy tibble results for pipelines
 
@@ -143,7 +143,7 @@ Does the spread of log spend differ between the channels?
 ifr_levene_test(orders, spend_log, group_var = channel)
 ```
 
-The three rows are the three statistics the names describe: Brown–Forsythe centres each group on its median, Levene on its mean, and the trimmed-mean version on the trimmed mean. Earlier versions could interchange the first two rows. Here the web store varies more (standard deviations 0.59 and 0.74, Levene's F = 6.0278, p = 0.0147). The grouping column can be a factor or a character vector.
+The three rows are the three statistics the names describe: Brown–Forsythe centers each group on its median, Levene on its mean, and the trimmed-mean version on the trimmed mean. Earlier versions could interchange the first two rows. Here the web store varies more (standard deviations 0.59 and 0.74, Levene's F = 6.0278, p = 0.0147). The grouping column can be a factor or a character vector.
 
 ### A test that cannot run says why
 
