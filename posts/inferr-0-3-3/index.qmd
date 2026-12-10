@@ -21,7 +21,7 @@ include-in-header:
 
 inferr 0.3.3
 
-![](/img/inferr-0-3-3.png){fig-alt="inferr hex logo next to the tagline Tools for statistical inference in R, the line 0.3.3, accuracy and input checks, the package name inferr and inferr.rsquaredacademy.com" width="100%"}
+![](/img/inferr-0-3-3-linkcard.png){fig-alt="Link card for inferr 0.3.3: the blue eyebrow R PACKAGE · STATISTICAL TESTS, the headline Tell whether a change is signal or just noise, the subline and explain the answer to someone who doesn't do statistics, Otto the otter pointing at a balance scale that weighs a stone against dandelion seeds, and the footer rule with inferr 0.3.3 and NOW ON CRAN." width="100%"}
 
 ```{r}
 #| label: setup
@@ -175,7 +175,7 @@ The same release rejects invalid counts, probabilities and sample sizes in the b
 The open issues that affect printed results, with a workaround for each:
 
 - A very small positive p-value from `ifr_ts_prop_calc()` prints as `0` ([#104](https://github.com/rsquaredacademy/inferr/issues/104)); until then, compute it from `z` with `2 * pnorm(-abs(z))`. Fixed on the development version, shipping in inferr 0.3.4.
-- A goodness-of-fit table with a category that has zero expected and zero observed count returns `NaN` ([#103](https://github.com/rsquaredacademy/inferr/issues/103)); until then, drop the unobserved category and renormalise the expected proportions.
+- A goodness-of-fit table with a category that has zero expected and zero observed count returns `NaN` ([#103](https://github.com/rsquaredacademy/inferr/issues/103)); until then, drop the unobserved category and renormalize the expected proportions.
 - A constant response in `ifr_oneway_anova()` prints `NaN` for F and Sig. next to finite R² values ([#100](https://github.com/rsquaredacademy/inferr/issues/100)); until then, check that the response has variation before the call. Fixed on the development version, shipping in inferr 0.3.4.
 - Some invalid inputs still return a number instead of an error: a standard deviation of zero or less in `ifr_os_var_test()`, a confidence level outside (0, 1), and a sample size of zero ([#99](https://github.com/rsquaredacademy/inferr/issues/99)); until then, validate the arguments before the call. Fixed on the development version, shipping in inferr 0.3.4.
 - The Satterthwaite degrees of freedom print and are stored as an integer ([#89](https://github.com/rsquaredacademy/inferr/issues/89)); the interval and p-value use the unrounded value. Until then, read it from `t.test(y ~ g, data = data)$parameter`. Fixed on the development version, shipping in inferr 0.3.4.
