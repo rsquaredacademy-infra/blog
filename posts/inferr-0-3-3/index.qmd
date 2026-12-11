@@ -1,0 +1,194 @@
+---
+title: "inferr 0.3.3: classical hypothesis tests with report-style output"
+author: "Aravind Hebbali"
+date: "2026-12-11"
+draft: false
+description: "inferr 0.3.3 reports t test intervals from the t distribution, runs tests on complete records and prints the count it used, keeps Levene's statistics under their own names, and stops when an input cannot support a test."
+image: "/img/inferr-0-3-3-linkcard.png"
+image-alt: "Link card for inferr 0.3.3: the blue eyebrow R PACKAGE · STATISTICAL TESTS, the headline Tell whether a change is signal or just noise, the subline and explain the answer to someone who doesn't do statistics, Otto the otter pointing at a balance scale that weighs a stone against dandelion seeds, and the footer rule with inferr 0.3.3 and NOW ON CRAN."
+categories: ["R", "packages", "hypothesis testing"]
+tags: ["inferr"]
+execute:
+  freeze: true
+include-in-header:
+  text: |
+    <link rel="canonical" href="https://blog.rsquaredacademy.com/posts/inferr-0-3-3/">
+    <meta property="article:published_time" content="2026-12-11">
+    <meta property="article:author" content="Aravind Hebbali">
+    <meta property="og:image" content="https://blog.rsquaredacademy.com/img/inferr-0-3-3-linkcard.png">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "inferr 0.3.3: classical hypothesis tests with report-style output", "datePublished": "2026-12-11", "author": {"@type": "Person", "name": "Aravind Hebbali", "url": "https://www.aravindhebbali.com/"}, "image": "https://blog.rsquaredacademy.com/img/inferr-0-3-3-linkcard.png"}</script>
+---
+
+inferr 0.3.3
+
+![](/img/inferr-0-3-3-linkcard.png){fig-alt="Link card for inferr 0.3.3: the blue eyebrow R PACKAGE · STATISTICAL TESTS, the headline Tell whether a change is signal or just noise, the subline and explain the answer to someone who doesn't do statistics, Otto the otter pointing at a balance scale that weighs a stone against dandelion seeds, and the footer rule with inferr 0.3.3 and NOW ON CRAN." width="100%"}
+
+```{r}
+#| label: setup
+#| include: false
+stopifnot(packageVersion("inferr") == "0.3.3")
+library(inferr)
+```
+
+inferr (with two r's) runs the standard hypothesis tests — one-sample, paired and independent t tests, variance and proportion tests, the binomial test, ANOVA, chi-square tests, Levene's test, McNemar, Cochran's Q and the runs test — from a data frame and column names, and prints the result as a table. Version 0.3.3 tightens the numbers in those tables and the checks in front of them. The 0.3.x line rebuilt the API around a data frame and column names; 0.3.1 and 0.3.2 were patch releases.
+
+::: {.callout-note}
+## Not the same as infer
+
+`inferr` is a different package from [infer](https://infer.tidymodels.org/), the tidymodels package for statistical inference ([CRAN](https://cran.r-project.org/package=infer)). The names are one letter apart; the packages are not related.
+:::
+
+## A t test in one call
+
+The examples use a simulated shop: 300 orders across its own web store and a marketplace. The seed is fixed, so every number below can be reproduced.
+
+```{r}
+#| label: orders
+set.seed(1130)
+orders <- data.frame(
+  channel = factor(rep(c("marketplace", "web"), c(130, 170)),
+                   levels = c("marketplace", "web")),
+  spend = round(c(exp(rnorm(130, 4.40, 0.55)), exp(rnorm(170, 4.62, 0.72))), 2)
+)
+orders$spend_log <- log(orders$spend)
+```
+
+Is the average order value different from the 100 target?
+
+```{r}
+#| label: os-ttest
+ifr_os_t_test(orders, spend, mu = 100)
+```
+
+The output carries the sample statistics and the test in one table: average order value 113.51, a difference of 13.51 from the target, and a 95% interval of 2.40 to 24.62 that excludes zero (p = 0.017). You name the data frame and the column; inferr builds the table. The one-sample t test is the first test in the README.
+
+## Which one should you use?
+
+`infer` and `inferr` answer different questions, and a project may well use both. The lists below are a starting point.
+
+**Choose infer if you want to…**
+
+- run permutation tests and bootstrap confidence intervals
+- follow one consistent specify → hypothesize → generate → calculate → visualize workflow
+- visualize the null distribution and shade p-values or confidence intervals
+- teach the logic of inference
+- get tidy tibble results for pipelines
+
+**Choose inferr if you want to…**
+
+- run a classical test in one call and get a full printed report: descriptive statistics, a confidence interval, and the lower-, upper- and two-tailed results together
+- use tests such as Levene's test, McNemar's test, Cochran's Q, the runs test, the binomial test and tests for variances
+
+## What this release adds
+
+*How we checked: every number in this post was produced by inferr 0.3.3 installed from CRAN, in a fresh library.*
+
+### A mean difference with an interval you can report
+
+The two channels have different typical spend. Order values are right-skewed, so the test compares log spend.
+
+```{r}
+#| label: ind-ttest
+ifr_ts_ind_ttest(orders, channel, spend_log)
+```
+
+Marketplace orders average 4.355 on the log scale against 4.585 for the web store. The pooled test gives t = -2.9084 (p = 0.0039) and the Satterthwaite test t = -2.9959 (p = 0.0030). Both intervals are kept in the result.
+
+```{r}
+#| label: ci
+fit <- ifr_ts_ind_ttest(orders, channel, spend_log)
+round(rbind(pooled = fit$conf_diff, satterthwaite = fit$conf_diff_satterthwaite), 4)
+```
+
+Both use t quantiles: at n1 + n2 - 2 degrees of freedom for the pooled interval and at the Satterthwaite degrees of freedom for the other. The same intervals from `stats::t.test()`:
+
+```{r}
+#| label: ci-base
+round(rbind(
+  pooled = t.test(spend_log ~ channel, data = orders, var.equal = TRUE)$conf.int,
+  satterthwaite = t.test(spend_log ~ channel, data = orders)$conf.int
+), 4)
+```
+
+The two sets are identical. A mean difference from `ifr_ts_ind_ttest()` can go into a report as it stands.
+
+### A missing value costs one row, not the test
+
+Three orders have no spend recorded.
+
+```{r}
+#| label: missing
+orders_missing <- orders
+orders_missing$spend[c(5, 17, 40)] <- NA
+ifr_os_t_test(orders_missing, spend, mu = 100)
+```
+
+The test runs on the 297 orders with a value, and `Obs` says so. The mean is the same as `mean(..., na.rm = TRUE)`.
+
+```{r}
+#| label: missing-check
+c(rows = nrow(orders_missing),
+  used = sum(!is.na(orders_missing$spend)),
+  mean = mean(orders_missing$spend, na.rm = TRUE))
+```
+
+The independent t test, the variance tests, the paired t test and ANOVA follow the same rule: incomplete records leave the count, and the test runs on the rows that remain.
+
+### Levene's test names each statistic
+
+Does the spread of log spend differ between the channels?
+
+```{r}
+#| label: levene
+ifr_levene_test(orders, spend_log, group_var = channel)
+```
+
+The three rows are the three statistics the names describe: Brown–Forsythe centers each group on its median, Levene on its mean, and the trimmed-mean version on the trimmed mean. Earlier versions could interchange the first two rows. Here the web store varies more (standard deviations 0.59 and 0.74, Levene's F = 6.0278, p = 0.0147). The grouping column can be a factor or a character vector.
+
+### A test that cannot run says why
+
+The checks come before the arithmetic. A null probability of 0 and a non-binary outcome stop with the argument named.
+
+```{r}
+#| label: checks
+c(
+  prob = tryCatch(ifr_os_prop_test(orders, channel, prob = 0), error = function(e) conditionMessage(e)),
+  binary = tryCatch(ifr_ts_prop_test(orders, channel, spend), error = function(e) conditionMessage(e))
+)
+```
+
+The same release rejects invalid counts, probabilities and sample sizes in the binomial, proportion, t, runs and Cochran tests, requires exactly two groups in the two-sample variance test, and checks the groups that remain after missing values are removed. A test either returns a number it can support or stops with a message.
+
+## Other improvements
+
+- `ifr_binom_test()` returns and prints the two-sided exact p-value with the same rule as `stats::binom.test()`, and returns an object of class `ifr_binom_test`.
+- `ifr_os_var_test()` reports the correct confidence interval for the standard deviation.
+- `ifr_oneway_anova()` drops incomplete cases, computes from unrounded sums of squares, and prints the p-value in the `Sig.` column.
+- `ifr_ts_var_test()` accepts a character grouping variable and requires exactly two groups.
+- `ifr_ts_paired_ttest()` drops incomplete pairs, and its p-value and interval come from unrounded statistics.
+- `ifr_chisq_assoc_test()` returns `NA` for phi outside a 2 × 2 table and no longer returns `NaN` for the likelihood ratio statistic when a table has an empty cell; `ifr_chisq_gof_test()` applies Yates correction only when `correct = TRUE`.
+- Small p-values from the runs, McNemar and Cochran tests come from the upper tail of their distributions.
+- `ifr_oneway_anova()` and `ifr_ts_ind_ttest()` work when the data contain columns named `x` or `y`.
+
+## Known issues
+
+The open issues that affect printed results, with a workaround for each:
+
+- A very small positive p-value from `ifr_ts_prop_calc()` prints as `0` ([#104](https://github.com/rsquaredacademy/inferr/issues/104)); until then, compute it from `z` with `2 * pnorm(-abs(z))`. Fixed on the development version, shipping in inferr 0.3.4.
+- A goodness-of-fit table with a category that has zero expected and zero observed count returns `NaN` ([#103](https://github.com/rsquaredacademy/inferr/issues/103)); until then, drop the unobserved category and renormalize the expected proportions.
+- A constant response in `ifr_oneway_anova()` prints `NaN` for F and Sig. next to finite R² values ([#100](https://github.com/rsquaredacademy/inferr/issues/100)); until then, check that the response has variation before the call. Fixed on the development version, shipping in inferr 0.3.4.
+- Some invalid inputs still return a number instead of an error: a standard deviation of zero or less in `ifr_os_var_test()`, a confidence level outside (0, 1), and a sample size of zero ([#99](https://github.com/rsquaredacademy/inferr/issues/99)); until then, validate the arguments before the call. Fixed on the development version, shipping in inferr 0.3.4.
+- The Satterthwaite degrees of freedom print and are stored as an integer ([#89](https://github.com/rsquaredacademy/inferr/issues/89)); the interval and p-value use the unrounded value. Until then, read it from `t.test(y ~ g, data = data)$parameter`. Fixed on the development version, shipping in inferr 0.3.4.
+- `ifr_ts_ind_ttest()` groups the two samples in the order the groups first appear in the data, not in the order of the factor levels, so the sign of the mean difference can flip. The fix is merged on the development version ([#109](https://github.com/rsquaredacademy/inferr/pull/109), [@chenyangsu](https://github.com/chenyangsu)). Until then, read the group labels in the output, or sort the rows so the reference group comes first, for example `data[order(data$channel), ]`.
+
+## Install and links
+
+```{r}
+#| label: install
+#| eval: false
+install.packages("inferr")
+```
+
+The `infer_*` function names are deprecated aliases; use the `ifr_*` names.
+
+The full list of changes is in the [release notes](https://inferr.rsquaredacademy.com/news/). Documentation and examples are at [inferr.rsquaredacademy.com](https://inferr.rsquaredacademy.com); report problems at [github.com/rsquaredacademy/inferr/issues](https://github.com/rsquaredacademy/inferr/issues).
