@@ -1,3 +1,14 @@
+# Policy A (2026-12-09): AI search and answer crawlers are welcome, like any
+# search engine; crawlers that only collect training data are not.
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: CCBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: Bytespider
+User-agent: meta-externalagent
+Disallow: /
+
 User-agent: *
 Allow: /
 
