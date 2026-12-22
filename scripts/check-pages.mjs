@@ -35,8 +35,9 @@ try {
   check(robots.status === 200 && robots.body.equals(await readFile(path.join(output, 'robots.txt'))), `robots.txt live byte equality: HTTP ${robots.status}; ${robots.bytes} bytes`);
   // Netlify consumes _headers and never serves it (live /_headers is 404), so
   // the file is checked against the repository and each header value below.
-  const sourceHeaders = await readFile(path.join(root, '_headers'));
-  check(sourceHeaders.equals(await readFile(path.join(output, '_headers'))), '_headers equals repository root bytes');
+  // Compare with the Git blob, not the checkout: a Windows checkout has CRLF.
+  const sourceHeaders = (await run('git', ['cat-file', 'blob', 'HEAD:_headers'], { cwd: root, encoding: 'buffer' })).stdout;
+  check(sourceHeaders.equals(await readFile(path.join(output, '_headers'))), '_headers equals the committed root _headers');
   const [before, after] = await Promise.all([head(live + '/'), head(local + '/')]);
   for (const line of sourceHeaders.toString().split(/\r?\n/).filter(line => /^\s+\S.*:/.test(line))) {
     const split = line.indexOf(':');
