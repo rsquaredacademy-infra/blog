@@ -1,0 +1,57 @@
+# Cloudflare Pages candidate build (no deploy, no secrets).
+# Renders the blog exactly as quarto-publish.yml does, then packages dist-pages
+# (Pages redirects, headers, robots, 404, large-file 302s) and uploads it as an
+# artifact for desk-platform's checks. quarto-publish.yml still deploys Netlify.
+
+name: pages-build
+
+on:
+  push:
+    branches: [task/cf-pages]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@v4
+
+      - name: Set up R
+        uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: "4.5"
+
+      - name: Restore renv packages
+        uses: r-lib/actions/setup-renv@v2
+        with:
+          cache-version: 1
+
+      - name: Set up Quarto
+        uses: quarto-dev/quarto-actions/setup@v2
+        with:
+          version: "1.10.18"
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Render site
+        run: quarto render
+
+      - name: Package Pages output
+        run: node scripts/build-pages.mjs --from-render _site
+
+      - name: Upload dist-pages
+        uses: actions/upload-artifact@v4
+        with:
+          name: blog-dist-pages
+          path: dist-pages
+          retention-days: 7
+          if-no-files-found: error
+          include-hidden-files: true

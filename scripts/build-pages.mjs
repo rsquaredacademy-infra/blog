@@ -33,7 +33,8 @@ await cp(rendered, output, { recursive: true });
 await copyFile(path.join(root, '_headers'), path.join(output, '_headers'));
 // Git's Windows checkout uses CRLF; production's Linux checkout serves LF.
 await writeFile(path.join(output, 'robots.txt'), (await readFile(path.join(root, 'robots.txt'), 'utf8')).replaceAll('\r\n', '\n'));
-// Netlify's live fallback is not emitted by Quarto. Keep its captured response body.
+// Quarto emits no 404 page; Pages must not serve Netlify's branded default, so
+// a plain Rsquared Academy page is used (a root 404.html also stops SPA fallback).
 await writeFile(path.join(output, '404.html'), (await readFile(path.join(root, 'scripts/pages-404.html'), 'utf8')).replaceAll('\r\n', '\n'));
 const rootRules = await rules('_redirects');
 const warnings = [];
