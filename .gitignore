@@ -27,3 +27,5 @@ renv/staging/
 
 /.quarto/
 .post-tmp/
+dist-pages/
+.wrangler/
