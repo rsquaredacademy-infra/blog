@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import os from 'node:os';
 import { mkdtemp } from 'node:fs/promises';
-import { root, limit, files, rules, head, trackedLargeFiles } from './pages-lib.mjs';
+import { root, limit, files, rules, head, trackedLargeFiles, pagesNoindex } from './pages-lib.mjs';
 
 const args = process.argv.slice(2);
 if (args.length && !(args.length === 2 && args[0] === '--from-render')) throw new Error('Usage: node scripts/build-pages.mjs [--from-render <Quarto-output-directory>]');
@@ -30,7 +30,8 @@ await files(rendered);
 await rm(output, { recursive: true, force: true });
 await mkdir(output);
 await cp(rendered, output, { recursive: true });
-await copyFile(path.join(root, '_headers'), path.join(output, '_headers'));
+const committedHeaders = await readFile(path.join(root, '_headers'), 'utf8');
+await writeFile(path.join(output, '_headers'), committedHeaders.replace(/\n*$/, '\n') + pagesNoindex);
 // Git's Windows checkout uses CRLF; production's Linux checkout serves LF.
 await writeFile(path.join(output, 'robots.txt'), (await readFile(path.join(root, 'robots.txt'), 'utf8')).replaceAll('\r\n', '\n'));
 // Quarto emits no 404 page; Pages must not serve Netlify's branded default, so

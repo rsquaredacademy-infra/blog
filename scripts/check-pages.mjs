@@ -1,7 +1,7 @@
 import { readFile, mkdtemp, rm } from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
-import { root, live, limit, files, head, run, curl, trackedLargeFiles } from './pages-lib.mjs';
+import { root, live, limit, files, head, run, curl, trackedLargeFiles, pagesNoindex } from './pages-lib.mjs';
 
 const output = path.join(root, 'dist-pages');
 const local = process.env.PAGES_LOCAL_URL || 'http://localhost:4183';
@@ -37,7 +37,8 @@ try {
   // the file is checked against the repository and each header value below.
   // Compare with the Git blob, not the checkout: a Windows checkout has CRLF.
   const sourceHeaders = (await run('git', ['cat-file', 'blob', 'HEAD:_headers'], { cwd: root, encoding: 'buffer' })).stdout;
-  check(sourceHeaders.equals(await readFile(path.join(output, '_headers'))), '_headers equals the committed root _headers');
+  const expectedHeaders = Buffer.from(sourceHeaders.toString('utf8').replace(/\n*$/, '\n') + pagesNoindex);
+  check(expectedHeaders.equals(await readFile(path.join(output, '_headers'))), '_headers equals the committed root _headers plus the pages.dev noindex rules');
   const [before, after] = await Promise.all([head(live + '/'), head(local + '/')]);
   for (const line of sourceHeaders.toString().split(/\r?\n/).filter(line => /^\s+\S.*:/.test(line))) {
     const split = line.indexOf(':');

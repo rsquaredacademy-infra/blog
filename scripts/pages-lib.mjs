@@ -7,6 +7,15 @@ import { fileURLToPath } from 'node:url';
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const live = 'https://blog.rsquaredacademy.com';
 export const limit = 25 * 1024 * 1024;
+export const pagesNoindex = `
+# Cloudflare Pages copies (rsq-*.pages.dev and per-deployment URLs) are
+# duplicates of the real hostname: keep them out of search indexes. The
+# real hostname matches neither rule and stays indexable.
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex
+`;
 export const run = promisify(execFile);
 export const curl = process.platform === 'win32' ? 'curl.exe' : 'curl';
 export async function files(directory) {
